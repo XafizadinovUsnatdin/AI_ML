@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="AI-M4C4 practice. Reproduce a bug, request a small fix and test it yourself. English, Russian and Uzbek.">
+<title>AI-M4C4 · A repeatable test</title>
+<style>
+:root{--blue:#0757ff;--blue-deep:#0045d4;--ink:#08112e;--muted:#34415a;--line:#bdcce4;--pale:#e4edfc;--paper:#fff;--green:#116644;--green-pale:#edf8f1;--radius:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:104px}
+body{margin:0;background:#fcfdff;color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:600;line-height:1.58}
+body:before{content:"";position:fixed;top:0;bottom:0;left:0;width:6px;background:var(--blue);z-index:9}
+button,input{font:inherit}
+button,a,input,summary{-webkit-tap-highlight-color:transparent}
+button,a{touch-action:manipulation}
+button{cursor:pointer}
+a{color:var(--blue);text-underline-offset:3px}
+a:hover{color:var(--blue-deep)}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #efb82f;outline-offset:4px}
+button:disabled{cursor:default}
+svg{display:block}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{line-height:1.16}
+.wrap{max-width:1192px;margin:auto;padding-left:36px;padding-right:36px}
+.top{position:sticky;top:0;z-index:8;border-bottom:1px solid var(--line);background:rgba(255,255,255,.97)}
+.top-row{min-height:78px;display:flex;gap:20px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:800;font-size:14px;letter-spacing:.035em}
+.brand svg{width:34px;height:34px;color:var(--blue)}
+.brand small{display:block;font-size:10px;font-weight:500;color:var(--muted);letter-spacing:.13em}
+.segmented{display:inline-flex;border:1px solid var(--line);padding:4px;border-radius:12px;background:#fff;gap:2px;max-width:100%}
+.segmented button{border:0;background:transparent;padding:7px 14px;color:var(--muted);border-radius:8px;font-size:13px;font-weight:700;line-height:1.5;white-space:nowrap}
+.segmented button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.segmented button:hover:not([aria-pressed="true"]){background:var(--pale);color:var(--ink)}
+.hero{position:relative;overflow:hidden;padding-top:57px;padding-bottom:37px}
+.hero:after{content:"";position:absolute;width:285px;height:285px;border:1px solid #edf1f8;border-radius:50%;right:-95px;top:0;box-shadow:0 0 0 27px #f5f7fc,0 0 0 28px #edf1f8;z-index:-1}
+.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:11px;color:var(--blue);font-weight:800}
+.hero-grid{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:64px;margin-top:21px}
+h1{font-size:clamp(42px,5.25vw,66px);font-weight:800;letter-spacing:-.055em;line-height:1.03}
+h1 span{color:var(--blue);display:block}
+.lede{font-size:17px;color:var(--muted);max-width:595px;margin-top:23px;line-height:1.65}
+.hero-note{font-size:12px;margin-top:17px;color:var(--muted)}
+.hero-sketch{position:relative;padding:20px 26px 22px;border:1px solid #bed0ff;background:#fff;border-radius:20px;box-shadow:0 12px 32px #0b316509;transform:rotate(1.5deg)}
+.sketch-top{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:19px;font-size:12px;font-weight:700;color:var(--muted)}
+.sketch-top i{height:8px;width:8px;border:1px solid #a9c1f9;border-radius:50%}
+.sketch-folder{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:700}
+.sketch-folder svg{height:25px;width:25px;color:var(--blue)}
+.sketch-file{margin:10px 0 0 35px;font-family:Consolas,Menlo,monospace;font-size:13px;color:var(--muted)}
+.sketch-file:before{content:"";display:inline-block;height:7px;width:7px;border-radius:2px;border:1px solid #b9c9e9;margin-right:9px}
+.sketch-bottom{display:flex;align-items:center;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);color:var(--blue);font-weight:700;font-size:12px}
+.sketch-bottom svg{width:22px;height:22px}
+.settings-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0 23px;border-bottom:1px solid var(--line)}
+.setting-group{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.control-label{font-size:13px;font-weight:700}
+.print{display:flex;align-items:center;gap:7px;background:none;border:0;padding:10px 0;color:var(--muted);font-size:13px;white-space:nowrap}
+.print svg{height:17px;width:17px}
+.layout{display:grid;grid-template-columns:176px minmax(0,1fr);gap:42px;padding-top:31px;padding-bottom:55px}
+.side{align-self:start;position:sticky;top:109px}
+.side p{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:4px 0 13px}
+.side a{display:flex;align-items:center;gap:10px;color:var(--muted);text-decoration:none;font-size:13px;padding:10px 0;line-height:1.35}
+.side a:hover{color:var(--blue)}
+.side a b{display:grid;place-items:center;flex-shrink:0;height:27px;width:27px;border-radius:50%;border:1px solid #cbd9f7;font-size:10px;color:var(--blue);background:white}
+.side .side-bottom{font-size:11px;color:var(--muted);margin-top:23px;border-top:1px solid var(--line);padding-top:15px;line-height:1.6}
+.content{min-width:0}
+section{padding-bottom:39px;margin-bottom:35px;border-bottom:1px solid var(--line);scroll-margin-top:100px}
+section:last-of-type{border:0;margin-bottom:0}
+.section-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
+.step-num{display:grid;place-items:center;background:var(--blue);color:white;font-size:12px;font-weight:700;border-radius:50%;width:34px;height:34px;flex-shrink:0;margin-top:2px}
+h2{font-size:27px;letter-spacing:-.035em;font-weight:800}
+.section-head p{font-size:14px;color:var(--muted);margin-top:6px}
+.agents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.agent{border:1px solid var(--line);border-radius:var(--radius);background:white;text-align:left;padding:21px 18px 19px;position:relative;color:var(--ink);min-width:0}
+.agent:hover{border-color:#90aeff}
+.agent[aria-pressed="true"]{border:2px solid var(--blue);padding:20px 17px 18px;background:#f7faff}
+.agent-symbol{width:36px;height:36px;display:grid;place-items:center;border:1px solid #c3d4fc;border-radius:11px;margin-bottom:18px;color:var(--blue);font-size:18px;font-weight:800;background:white}
+.agent h3{font-size:18px;letter-spacing:-.03em}
+.agent p{font-size:12px;line-height:1.5;color:var(--muted);margin-top:8px}
+.agent .agent-tag{font-size:10px;font-weight:700;color:var(--blue);display:block;margin-top:14px}
+.select-dot{position:absolute;right:16px;top:18px;height:15px;width:15px;border:1px solid #bbcae8;border-radius:50%}
+.agent[aria-pressed="true"] .select-dot{border:4px solid var(--blue);background:white}
+.note{margin-top:17px;border-left:3px solid var(--blue);padding:10px 14px;background:var(--pale);font-size:13px;line-height:1.6;border-radius:0 10px 10px 0}
+.note.soft{background:#f6f8fc;border-left-color:#b8c7e6;color:var(--muted)}
+.install-box{border:1px solid #b9ceff;border-radius:var(--radius);overflow:hidden;background:white}
+.install-header{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:19px 23px;background:#f5f8ff;border-bottom:1px solid var(--line)}
+.install-header h3{font-size:21px;letter-spacing:-.03em}
+.small-tag{font-size:11px;font-weight:700;color:var(--blue);padding:4px 9px;border:1px solid #c1d3ff;border-radius:6px;white-space:nowrap;background:white}
+.install-steps{list-style:none;padding:8px 23px 5px;margin:0}
+.install-steps li{padding:17px 0;display:grid;grid-template-columns:25px minmax(0,1fr);gap:11px;border-bottom:1px solid #edf1f8}
+.install-steps li:last-child{border-bottom:0}
+.tiny-num{font-size:11px;font-weight:700;color:var(--blue);background:var(--pale);border-radius:6px;height:23px;display:grid;place-items:center}
+.install-steps h4{font-size:15px;margin:2px 0 7px;line-height:1.35}
+.install-steps p{font-size:14px;color:var(--muted)}
+.text-link{display:inline-flex;align-items:center;gap:6px;margin-top:10px;text-decoration:none;font-weight:700;font-size:12px}
+.text-link:after{content:"↗";font-size:14px}
+.access{padding:14px 23px;background:#f8faff;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px}
+.rule-card{padding:18px 19px;border:1px solid var(--line);background:#fff;border-radius:14px}
+.rule-label{font-size:10px;font-weight:800;color:var(--blue);letter-spacing:.09em;text-transform:uppercase;margin-bottom:9px}
+.rule-card h3{font-size:16px;margin-bottom:9px}
+.rule-card p{font-size:13px;color:var(--muted)}
+.rule-card .mini{margin-top:11px;font-size:12px;color:var(--ink)}
+.effort-line{display:flex;gap:6px;margin:12px 0}
+.effort-line span{font-size:10px;line-height:1.3;padding:6px 9px;background:#f3f6fc;border:1px solid var(--line);border-radius:6px}
+.effort-line span:nth-child(2){color:var(--blue);border-color:#c2d4ff;background:var(--pale)}
+details{border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:14px;overflow:hidden}
+summary{cursor:pointer;font-size:13px;font-weight:700;padding:15px 17px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:21px;font-weight:400;color:var(--blue);line-height:1}
+details[open] summary:after{content:"−"}
+.details-body{padding:0 17px 17px;font-size:13px;color:var(--muted)}
+.details-body p+p{margin-top:12px}
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tool{border:1px solid var(--line);border-radius:14px;background:#fff;padding:20px;min-width:0}
+.tool h3{font-size:17px;letter-spacing:-.02em;margin-bottom:9px}
+.tool p{font-size:13px;color:var(--muted)}
+.tool .cmd{margin-top:13px}
+.cmd{position:relative;border:1px solid #d4e0f8;border-radius:11px;background:#f5f8ff;margin:11px 0 6px;min-width:0;overflow:hidden}
+.cmd-bar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:8px 12px;border-bottom:1px solid #e1e9f8}
+.cmd-label{font-size:10px;font-weight:700;letter-spacing:.035em;color:var(--muted)}
+.copy{border:0;background:#fff;border-radius:5px;padding:4px 8px;font-size:10px;font-weight:700;color:var(--blue);white-space:nowrap}
+.copy:hover{background:#e6eeff}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;padding:14px;font-family:Consolas,"Liberation Mono",Menlo,monospace;font-size:12px;line-height:1.7;color:#15386b}
+code{font-family:Consolas,"Liberation Mono",Menlo,monospace;background:#edf3ff;color:#204a88;border-radius:4px;padding:2px 4px;font-size:.9em;overflow-wrap:anywhere}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.substep{margin-top:24px}
+.substep h3{font-size:17px;letter-spacing:-.02em;margin-bottom:9px;line-height:1.35}
+.substep>p{font-size:14px;color:var(--muted)}
+.substep .tiny{font-size:12px;margin-top:8px}
+.package-choice{display:flex;gap:7px;margin:12px 0 3px;flex-wrap:wrap}
+.package-choice button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 11px;color:var(--muted);font-size:11px;font-weight:700}
+.package-choice button[aria-pressed="true"]{border-color:var(--blue);color:var(--blue);background:var(--pale)}
+.prompt-box{margin-top:13px}
+.prompt-box pre{font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.75;color:var(--ink);padding:18px 19px;white-space:pre-wrap}
+.result-box{border:1px solid #bfd4fd;border-radius:12px;padding:16px 18px;background:white;margin-top:17px}
+.result-box h4{font-size:13px;color:var(--blue);margin-bottom:8px}
+.result-box p{font-size:13px;color:var(--muted)}
+.microflow{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:18px}
+.microflow div{border:1px solid var(--line);border-radius:9px;padding:11px 10px;font-size:11px;color:var(--muted);line-height:1.5;background:white}
+.microflow b{display:block;font-size:13px;color:var(--blue);margin-bottom:3px}
+.check-box{border:1px solid #b8ceff;border-radius:var(--radius);background:white;overflow:hidden}
+.check-top{padding:19px 22px;background:var(--pale);border-bottom:1px solid var(--line)}
+.check-top-row{display:flex;align-items:center;justify-content:space-between;gap:13px}
+.check-top h3{font-size:17px;line-height:1.3}
+.count{font-size:14px;color:var(--blue);font-weight:700;white-space:nowrap}
+.meter{background:#dbe6ff;height:4px;border-radius:3px;margin-top:14px;overflow:hidden}
+.meter div{height:100%;background:var(--blue);width:0;transition:width .2s}
+.checks{padding:5px 21px}
+.check-row{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:14px 0;border-bottom:1px solid #edf1f8;font-size:13px;line-height:1.6}
+.check-row:last-child{border:0}
+.check-row input{margin:4px 0 0;flex:0 0 17px;width:17px;height:17px;accent-color:var(--blue);cursor:pointer}
+.check-row input:checked+span{color:var(--green)}
+.check-bottom{padding:15px 21px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.check-bottom p{font-size:11px;color:var(--muted);max-width:520px}
+.reset{padding:2px 0;border:0;background:none;color:var(--blue);font-size:11px;font-weight:700;white-space:nowrap}
+.complete{margin-top:14px;padding:15px 18px;color:var(--green);background:var(--green-pale);border:1px solid #bdddc9;border-radius:11px;font-size:13px}
+.helper-head{font-size:18px;margin-top:26px;letter-spacing:-.02em}
+.sources{margin-top:26px}
+.source-links{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
+.source-links a{font-size:12px;line-height:1.5;text-decoration:none}
+.source-links a:hover{text-decoration:underline}
+.source-meta{margin-top:15px!important;font-size:11px}
+footer{border-top:1px solid var(--line);padding:24px 0 30px;background:white}
+.footer-row{display:flex;align-items:center;justify-content:space-between;gap:25px;font-size:11px;color:var(--muted)}
+.footer-row strong{color:var(--ink);font-size:12px}
+.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;font-size:13px;padding:10px 18px;border-radius:10px;z-index:15;box-shadow:0 5px 20px #08112e22;max-width:90vw;text-align:center}
+.skip{position:fixed;top:-80px;left:20px;z-index:20;background:white;padding:10px}
+.skip:focus{top:10px}
+.noscript{margin:30px;padding:25px;border:2px solid var(--blue);font-size:16px}
+[hidden]{display:none!important}
+@media(min-width:1500px){.wrap{max-width:1250px}.layout{gap:55px}}
+@media(max-width:900px){.hero-grid{gap:28px;grid-template-columns:1.3fr 1fr}.wrap{padding-left:28px;padding-right:24px}.layout{grid-template-columns:1fr;gap:0}.side{position:static;display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:28px}.side p,.side-bottom{display:none}.side a{padding:0;font-size:11px}.side a b{width:23px;height:23px;font-size:9px}.hero{padding-top:39px}.hero-sketch{padding:19px}.layout{padding-top:23px}}
+@media(max-width:620px){body{font-size:15px}body:before{width:4px}.wrap{padding-left:22px;padding-right:18px}.top-row{min-height:73px;gap:9px}.brand{font-size:11px;gap:7px;letter-spacing:0}.brand svg{width:25px;height:25px}.brand small{font-size:8px;letter-spacing:.09em}.segmented button{padding:7px 9px;font-size:11px}.hero{padding-top:31px;padding-bottom:23px}.hero-grid{display:block;margin-top:18px}.hero-sketch{display:none}h1{font-size:47px;letter-spacing:-.05em}.lede{font-size:15px;margin-top:20px}.hero-note{font-size:11px}.eyebrow{font-size:9px}.settings-bar{align-items:flex-start;padding:15px 0}.setting-group{gap:7px}.control-label{font-size:11px;display:block;width:100%}.print{font-size:11px;padding-top:27px}.print svg{display:none}.side{gap:10px 13px}.side a{font-size:10px;gap:5px}.side a b{width:21px;height:21px}.section-head{gap:10px}h2{font-size:24px}.section-head p{font-size:13px}.step-num{width:30px;height:30px;font-size:11px}.agents{grid-template-columns:1fr;gap:8px}.agent{display:grid;grid-template-columns:36px 1fr;gap:0 12px;padding:14px 37px 14px 14px;align-items:center}.agent[aria-pressed="true"]{padding:13px 36px 13px 13px}.agent-symbol{grid-column:1;grid-row:1 / span 3;margin:0}.agent h3{font-size:17px}.agent p{margin-top:4px}.agent .agent-tag{margin-top:4px;font-size:10px}.select-dot{top:20px;right:13px}.install-header{padding:17px}.install-header h3{font-size:19px}.install-steps{padding:3px 16px}.install-steps p{font-size:13px}.access{padding:13px 16px}.rules-grid,.tools-grid{grid-template-columns:1fr;gap:12px}.rules-grid{margin-top:17px}.tool{padding:17px}.rule-card{padding:17px}.microflow{grid-template-columns:1fr 1fr}.source-links{grid-template-columns:1fr}.check-top{padding:17px}.check-top h3{font-size:15px}.checks{padding:3px 16px}.check-bottom{padding:14px 16px}.check-bottom p{font-size:10px}.check-row{font-size:12px}.footer-row{align-items:flex-start;flex-direction:column;gap:6px}section{padding-bottom:28px;margin-bottom:26px}.cmd-label{font-size:9px}.substep h3{font-size:16px}pre{font-size:11px}.prompt-box pre{font-size:13px;padding:15px}.note{font-size:12px;padding:10px 12px}.source-meta{font-size:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+@media print{body{background:#fff;font-size:10pt}body:before,.top,.side,.settings-bar,.copy,.reset,.toast,.skip{display:none!important}.wrap{max-width:none;padding:0}.hero{padding:0 0 14px}.hero-grid{display:block}.hero-sketch{display:none}h1{font-size:30pt}h1 span{display:inline}.lede{font-size:11pt;max-width:none;margin-top:10px}.hero-note{font-size:9pt}.layout{display:block;padding:0}.section-head{break-after:avoid}section{margin:15px 0;padding-bottom:15px;break-inside:auto}.agent{display:none}.agent[aria-pressed="true"]{display:block;padding:12px;border:1px solid #a5bcf3}.agent-symbol,.select-dot{display:none}.agent p{font-size:9pt}.agent h3{font-size:13pt}.agent-tag{display:none!important}h2{font-size:18pt}.install-box{break-inside:auto}.install-steps li,.rule-card,.tool,.substep,.check-row,.result-box{break-inside:avoid}.cmd,pre{break-inside:avoid}.cmd-bar{padding:5px 10px}.rules-grid,.tools-grid{gap:12px}.check-row{padding:7px 0;font-size:9pt}.check-bottom p{font-size:8pt}.note,.access{font-size:9pt}.source-links a{font-size:8pt}.check-top{padding:12px}footer{margin-top:15px}.package-choice button{display:none}.package-choice button[aria-pressed="true"]{display:block}.complete{font-size:9pt}.details-body{display:block}details:not([open]) .details-body{display:none}.source-links a:after{content:""}a{text-decoration:none}.step-num{width:25px;height:25px;font-size:9pt}.section-head{margin-bottom:11px}}
+
+/* Readable instruction cards */
+.install-box{background:#eaf0fa;border-color:#afc3e6}
+.install-header,.check-top{background:#dce7fa}
+.install-steps li{border-bottom-color:#c5d3e9}
+.install-steps p,.substep>p,.rule-card p,.details-body,.result-box p,.check-row{font-weight:600}
+.install-steps h4,.substep h3{font-weight:800}
+.rule-card,.result-box,.tool,.microflow div,details{background:#eaf0fa;border-color:#bdcce4}
+.substep{padding:20px 22px;background:#eaf0fa;border:1px solid #bdcce4;border-radius:14px;margin-top:16px}
+.permission-card{background:#dfe9fb;border-color:#9fb9e8;border-left:4px solid var(--blue)}
+.note.soft{background:#e8edf5;border-left-color:#99adc9;color:#34415a}
+.access{background:#dde7f6;font-weight:600}
+.cmd{background:#dfe9fa;border-color:#adbfde}
+.cmd-bar{background:#cfddf4;border-bottom-color:#adbfde;padding:12px 16px}
+.cmd-label{font-size:11px;color:#263c62;font-weight:800}
+.copy{font-size:12px;padding:6px 12px;border:1px solid #b0c4e7}
+.prompt-box pre{font-size:15px;font-weight:600;background:#e8effc;line-height:1.8}
+.check-box{background:#edf2fa}
+.check-row{border-bottom-color:#c8d5e8}
+.agent p,.lede,.section-head p{font-weight:600}
+strong{font-weight:800}
+@media(max-width:620px){.substep{padding:17px}.prompt-box pre{font-size:14px}.cmd-label{font-size:10px}.copy{font-size:11px}}
+
+/* Dataset Explorer field guide */
+.hero-grid{grid-template-columns:1.35fr 1fr;gap:45px}.hero-sketch{transform:rotate(1deg);padding:22px;min-width:0}.hero h1{font-size:clamp(42px,4.6vw,62px)}
+.preview-tag{font-size:10px;color:var(--blue);font-weight:800;letter-spacing:.08em;margin-bottom:18px;line-height:1.5}.preview-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.preview-metrics div{background:#edf3ff;border:1px solid #d3e0f9;padding:12px 8px;border-radius:9px}.preview-metrics b{display:block;font-size:26px;line-height:1.1}.preview-metrics span{display:block;font-size:10px;color:var(--muted);margin-top:5px}.preview-chart-label{font-size:12px;margin:19px 0 12px}.sample-bars{display:grid;gap:10px}.sample-row{display:grid;grid-template-columns:14px 1fr 23px;gap:9px;align-items:center;font-size:12px}.bar-track{height:18px;background:#edf3ff;border-radius:4px;overflow:hidden}.bar-track span{display:block;height:100%;background:var(--blue);border-radius:4px}.sample-row:nth-child(2) .bar-track span{background:#81aaff}.sample-note{font-size:10px;color:var(--muted);border-top:1px solid var(--line);padding-top:13px;margin-top:18px;line-height:1.55}
+.settings-bar{align-items:center}.stack-bar{font-size:12px;color:var(--muted);line-height:1.6}.stack-bar strong{display:block;color:var(--ink);font-size:13px}.side{top:104px}.side a[aria-current="step"]{color:var(--blue);font-weight:800}.side a.done b{background:var(--blue);border-color:var(--blue);color:white}.side .side-bottom{font-size:11px}.side .meter{margin-top:10px}.side .count{font-size:12px}.intro{padding:20px 23px;background:#e4edfc;border:1px solid #b5c9ef;border-radius:14px;margin-bottom:30px}.intro h2{font-size:17px;letter-spacing:-.02em}.intro p{font-size:14px;color:var(--muted);margin-top:9px}
+.simple-steps{list-style:none;padding:0;margin:0;counter-reset:setup}.simple-steps li{counter-increment:setup;display:flex;gap:12px;margin-top:12px;font-size:14px;color:var(--muted)}.simple-steps li:before{content:counter(setup);display:grid;place-items:center;min-width:24px;height:24px;background:#dce8ff;color:var(--blue);border-radius:7px;font-size:11px;font-weight:800}
+.profile-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);gap:22px;align-items:start}.profile-form{display:grid;grid-template-columns:1fr 1fr;gap:17px 14px}.field{display:block;min-width:0}.field.wide{grid-column:1/-1}.field>span{display:block;font-size:12px;font-weight:800;margin-bottom:7px}.field input[type=text],.field select,.field textarea{width:100%;min-width:0;border:1px solid #a9bfdf;border-radius:9px;background:#fff;padding:11px 12px;color:var(--ink);font:600 14px Arial,Helvetica,sans-serif;line-height:1.5}.field textarea{resize:vertical;min-height:88px}.color-field{display:flex;gap:9px;align-items:center;padding:8px 10px;background:white;border:1px solid #a9bfdf;border-radius:9px}.color-field input{width:34px;height:31px;border:0;padding:0;background:none;cursor:pointer}.color-field output{font-size:11px;font-family:Consolas,monospace;color:var(--muted)}.profile-preview{border:1px solid #b0c4e7;border-radius:14px;padding:21px;overflow-wrap:anywhere}.profile-preview .mock-title{font-size:20px;letter-spacing:-.03em;line-height:1.25}.mock-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;opacity:.75;margin-bottom:12px}.mock-rows{display:flex;gap:6px;margin:19px 0}.mock-rows span{height:9px;background:currentColor;opacity:.15;border-radius:3px;flex:1}.mock-button{display:inline-block;border-radius:7px;padding:8px 10px;font-size:11px;margin:3px 0 16px}.mock-feature{border-top:1px solid currentColor;padding-top:12px;font-size:12px;line-height:1.55}.mock-feature small{display:block;opacity:.75;font-size:10px;margin-bottom:4px}.field-note{font-size:12px!important;color:var(--muted);margin-top:15px}.profile-note{font-size:11px;color:var(--muted);margin-top:12px}.result-box{margin-bottom:0}.stage-check{margin-top:16px;display:flex;align-items:flex-start;gap:11px;font-size:13px;cursor:pointer;line-height:1.6;padding:14px 16px;border:1px solid #b5c8e8;background:white;border-radius:10px}.stage-check input{accent-color:var(--blue);width:18px;height:18px;margin:2px 0 0;flex:0 0 18px;cursor:pointer}.stage-check input:checked+span{color:var(--green)}
+.prompt-box{margin-top:20px}.prompt-box pre{font-size:14px;line-height:1.8;padding:21px 22px;font-weight:500}.cmd-bar{gap:8px;flex-wrap:wrap}.cmd-label{font-size:10px}.copy{font-size:11px}.rules-grid.compact{gap:12px;margin-top:0}.rule-card h3{line-height:1.35}.rule-card p{font-size:13px}.core-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.core-grid .rule-card{margin:0}.rules-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}.rules-three .rule-card{padding:15px}.rules-three h3{font-size:14px}.rules-three p{font-size:12px}.download{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;border:1px solid #9db9ee;border-radius:9px;background:white;color:var(--blue);font-size:12px;padding:9px 12px;font-weight:800;text-decoration:none;line-height:1.4}.download.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.download:hover{background:#edf3ff}.download.primary:hover{background:var(--blue-deep)}.download-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.test-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px;align-items:start;margin-top:17px}.test-grid .cmd{margin:0}.test-grid pre{font-size:14px;line-height:1.9;background:#edf3ff}.data-table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #b4c8e8;border-radius:11px;overflow:hidden;background:#fff;font-size:12px;line-height:1.5}.data-table th{background:#dce7fa;text-align:left;padding:12px;color:#243a63;font-size:11px}.data-table td{padding:12px;border-top:1px solid #d5dfef;vertical-align:top}.data-table td:last-child{font-weight:800;color:var(--blue)}.test-grid .data-table{table-layout:fixed}.test-grid .data-table th:first-child{width:54%}.test-intro{font-size:14px;color:var(--muted)}.edge-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:17px}.edge-grid .download{margin-top:14px}.edge-grid .rule-card{display:flex;flex-direction:column;align-items:flex-start}.edge-grid .rule-card p{flex:1}.subheading{font-size:18px;margin:25px 0 13px;letter-spacing:-.02em}.save-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.save-file{border:1px solid var(--line);background:#edf2fa;padding:15px 17px;border-radius:11px}.save-file code{font-size:13px;font-weight:800;background:transparent;padding:0}.save-file p{font-size:12px;color:var(--muted);margin-top:7px}.questions{margin:10px 0 0;padding-left:21px;font-size:14px;color:var(--muted)}.questions li{margin-top:9px}.finish-box{margin-top:22px;border:1px solid #abc2e9;border-radius:14px;background:#edf3ff;padding:21px}.finish-top{display:flex;justify-content:space-between;gap:15px;align-items:center}.finish-top h3{font-size:17px}.finish-box p{font-size:12px;color:var(--muted);margin-top:12px}.finish-box .complete{color:var(--green);background:#e8f6ee}.help-form{display:grid;gap:13px;margin-top:17px}.help-form textarea{min-height:65px;font-size:13px}.help-section{border:0;padding-bottom:0;margin-bottom:0}.source-links a{overflow-wrap:anywhere}.offline{font-size:11px;color:var(--muted);margin-top:13px}.footer-row{align-items:flex-start}.ns{padding:30px;max-width:1000px;margin:auto}.side a:focus-visible{outline-offset:1px}
+@media(max-width:900px){.side{top:auto}.side .side-bottom{display:block;flex-basis:100%;margin-top:5px;padding-top:12px}.side .side-bottom .meter{max-width:240px}.side .side-bottom p{display:block;max-width:600px;font-size:11px;margin:8px 0 0;text-transform:none;letter-spacing:0}.hero-grid{gap:28px}.hero h1{font-size:48px}.layout{padding-top:25px}.profile-layout{grid-template-columns:1.25fr 1fr;gap:17px}.hero-sketch{padding:18px}.preview-tag{font-size:9px}}
+@media(max-width:620px){.hero-sketch{display:block;transform:none;margin-top:28px;padding:20px}.hero h1{font-size:44px}.preview-metrics b{font-size:23px}.preview-metrics span{font-size:11px}.preview-chart-label{font-size:12px}.sample-note{font-size:11px}.settings-bar{gap:10px}.stack-bar{font-size:11px}.stack-bar strong{font-size:12px}.print{padding-top:0}.intro{padding:17px}.intro p{font-size:13px}.side{gap:11px 14px}.side a{font-size:11px}.side .side-bottom{margin-top:4px}.side .side-bottom p{font-size:10px}.profile-layout{grid-template-columns:1fr}.profile-form{gap:14px}.profile-preview{padding:17px}.profile-preview .mock-title{font-size:21px}.core-grid,.rules-three,.test-grid,.edge-grid{grid-template-columns:1fr}.rules-three{gap:10px}.rules-three .rule-card{padding:16px}.rules-three p{font-size:13px}.rules-three h3{font-size:15px}.prompt-box pre{font-size:13px;padding:17px;line-height:1.8}.cmd-label{font-size:9px;max-width:100%}.copy{font-size:11px}.stage-check{font-size:12px}.simple-steps li{font-size:13px}.result-box h4{font-size:12px}.result-box p{font-size:12px}.data-table{font-size:12px}.test-grid .data-table td{padding:12px}.save-grid{grid-template-columns:1fr}.finish-top h3{font-size:15px}.finish-box{padding:17px}.field>span{font-size:12px}.field input[type=text],.field select,.field textarea{font-size:14px}.section-head p{line-height:1.6}.color-field{padding:7px 9px}.download{font-size:11px}h2{font-size:25px}}
+@media print{.profile-form,.download-row,.download,.stage-check input,.finish-box .reset,.help-form{display:none!important}.hero h1{font-size:28pt}.hero-sketch{display:none!important}.intro{padding:12px}.intro p{font-size:10pt}.prompt-box pre{font-size:9pt;line-height:1.55;padding:12px}.profile-layout{display:block}.profile-preview{padding:13px}.profile-note{display:none}.cmd{break-inside:auto}.cmd-bar{break-after:avoid}.cmd-label{font-size:8pt}.rules-three{grid-template-columns:repeat(3,1fr)}.rule-card,.save-file,.stage-check,.finish-box{break-inside:avoid}.stage-check{font-size:9pt;padding:8px}.data-table{font-size:9pt}.test-grid{grid-template-columns:1fr 1.2fr}.test-grid pre{font-size:10pt}.data-table th,.data-table td{padding:8px}.offline{display:none}.helper-head{font-size:14pt}.side{display:none!important}.hero-note{font-size:9pt}.result-box p{font-size:9pt}.simple-steps li{font-size:10pt}.complete{font-size:9pt}}
+
+
+html{scroll-padding-top:85px}
+section{scroll-margin-top:24px}
+.debug-hero h1{font-size:clamp(39px,4.2vw,54px);overflow-wrap:normal}
+html[lang=ru] .debug-hero h1{font-size:clamp(34px,3.85vw,52px)}
+.debug-sketch{margin:0}
+.debug-sketch .case-row{display:grid;grid-template-columns:minmax(66px,.55fr) minmax(0,1.45fr);gap:8px;padding:9px 0;border-bottom:1px solid #edf1f8;align-items:center}
+.debug-sketch .case-row:last-child{border:0}
+.debug-sketch .case-row strong{font-size:10px;color:var(--muted);letter-spacing:.04em}
+.debug-sketch .case-row code{font-size:14px;justify-self:start}
+.debug-steps{display:grid;gap:14px}
+.debug-steps>div{display:grid;grid-template-columns:146px minmax(0,1fr);gap:12px;align-items:baseline}
+.debug-steps h3{font-size:13px;color:var(--blue);line-height:1.45}
+.debug-steps p{font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.debug-steps .result-box{margin:2px 0 0}
+.debug-steps .result-box p{font-size:14px}
+.debug-record{margin-top:22px;padding:17px}
+.debug-record h3{margin-bottom:14px}
+.debug-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.debug-field{display:grid;gap:5px;align-content:start;min-width:0}
+.debug-field span{font-size:13px;color:var(--ink);line-height:1.4}
+.debug-field textarea{display:block;width:100%;min-height:64px;border-radius:8px;border:1px solid #9db1d6;background:#fff;padding:9px 10px;color:var(--ink);font:inherit;font-size:14px;font-weight:500;resize:vertical}
+.debug-field textarea:focus-visible{outline:3px solid #efb82f;outline-offset:3px}
+.debug-draft textarea{min-height:150px}
+.debug-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.debug-filter{margin-top:12px}
+.debug-quiz{margin-top:16px}
+.debug-quiz h3{font-size:15px;line-height:1.42}
+.debug-choices{display:grid;gap:7px;margin-top:8px}
+.debug-choice{width:100%;text-align:left;padding:9px 12px;border:1px solid #aabddb;border-radius:8px;background:white;color:var(--ink);font-size:13px;line-height:1.45}
+.debug-choice:hover,.debug-choice[aria-pressed=true]{background:var(--pale);border-color:var(--blue)}
+.debug-feedback{margin-top:8px;font-size:13px;color:var(--muted)}
+.debug-feedback[data-correct=true]{color:var(--green)}
+.debug-static{white-space:pre-line}
+.debug-static pre{padding:0}
+.debug-micro{margin-top:11px}
+.debug-check{margin-top:21px}
+.debug-check .check-bottom{flex-wrap:wrap}
+.debug-track .side-bottom p{margin:0;text-transform:none;letter-spacing:0}
+.debug-terminal{margin-top:11px}
+.debug-terminal pre{padding:9px 12px}
+.debug-terminal pre code{color:inherit}
+@media(max-width:620px){
+ .debug-hero h1{font-size:clamp(32px,9.5vw,44px);overflow-wrap:anywhere}
+ html[lang=ru] .debug-hero h1{font-size:clamp(26px,7.8vw,40px);overflow-wrap:normal}
+ .debug-hero .hero-sketch{padding:13px;margin-top:18px}
+ .debug-steps>div{grid-template-columns:1fr;gap:3px}
+ .debug-form{grid-template-columns:1fr}
+ .debug-steps p,.debug-steps .result-box p{font-size:13px}
+ .debug-check .check-bottom{gap:10px}
+}
+@media print{
+ .debug-record,.debug-quiz,.debug-actions{display:none!important}
+}
+
+.toast:not([data-active]){clip-path:inset(50%);overflow:hidden;pointer-events:none}
+</style>
+</head>
+<body>
+<a class="skip" id="skip" href="#guide">Skip to practice</a>
+<header class="top"><div class="wrap top-row">
+  <a href="#top" class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 7v26M23 7v26M12 11l5 5m11-5-5 5M9 20h8m14 0h-8m-11 9 5-5m11 5-5-5"/><circle cx="17" cy="5" r="2"/><circle cx="23" cy="5" r="2"/><circle cx="10" cy="9" r="2"/><circle cx="30" cy="9" r="2"/><circle cx="7" cy="20" r="2"/><circle cx="33" cy="20" r="2"/><circle cx="10" cy="31" r="2"/><circle cx="30" cy="31" r="2"/><circle cx="17" cy="35" r="2"/><circle cx="23" cy="35" r="2"/></svg><div>AI/ML FUNDAMENTALS<small>AI-M4C4</small></div></a>
+  <div class="segmented" id="languages" role="group" aria-label="Language / Язык / Til">
+    <button type="button" data-lang="en" lang="en" aria-label="English">ENG</button>
+    <button type="button" data-lang="ru" lang="ru" aria-label="Русский">RU</button>
+    <button type="button" data-lang="uz" lang="uz" aria-label="O‘zbekcha">UZB</button>
+  </div>
+</div></header>
+<div id="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p class="noscript" lang="en">Enable JavaScript to use this guide. <span lang="ru">Включи JavaScript, чтобы открыть инструкцию.</span> <span lang="uz">Yo‘riqnoma uchun JavaScript’ni yoq.</span></p></noscript>
+<script type="application/json" id="locales">
+{
+  "en": {
+    "title": "Turn a bug into",
+    "accent": "a repeatable test",
+    "lead": "Give your coding agent a case it can reproduce. Then check the fix yourself with the same input and an ordinary one.",
+    "note": "In the ML lesson you compare SVM and KNN. This practice uses a separate page with made-up predictions. You can test the page without training a model or opening Colab.",
+    "preview": "MADE-UP EXAMPLE",
+    "route": "Your route",
+    "skip": "Skip to practice",
+    "os": "Your system",
+    "print": "Print",
+    "download": "Download starter ZIP",
+    "copy": "Copy",
+    "copied": "Copied.",
+    "selected": "Text selected. Press Ctrl+C to copy.",
+    "macSelected": "Text selected. Press ⌘C to copy.",
+    "language": "Language",
+    "why": "Why it matters",
+    "do": "Your action",
+    "ask": "What to ask the agent",
+    "check": "How to check",
+    "finish": "What I can show",
+    "reset": "Reset checklist",
+    "resetDone": "Checklist reset. Your notes are still here.",
+    "count": "Checks complete",
+    "dirs": [
+      "File Explorer",
+      "Finder",
+      "your file manager"
+    ],
+    "steps": [
+      [
+        "Open the practice copy",
+        "Write down what you expect before you run the cases. That gives you a clear result to compare against.",
+        "Download the ZIP, find it in Downloads and extract it to a new folder. Write both expectations below. Then open app.html from that folder. In «Код примера» (demo code), type DEMO-01 and click «Показать» (Show). Replace the input with exactly three spaces and click again. Record both actual messages.",
+        "If the files are hard to find, ask the agent to locate app.html in this folder and explain how to open it. Save the fix for a later step.",
+        "DEMO-01 should show “SVM: Stay | KNN: Leave”. Three spaces count as an empty field and should show “Enter a demo code.” Keep both actual results."
+      ],
+      [
+        "Describe what happened",
+        "A second person should be able to follow your report and see the same result. “It’s broken” doesn’t tell them where to start.",
+        "Open the worked example. Then write your own four facts about the input with three spaces. Copy the actual message exactly as shown.",
+        "If you need help phrasing the report, ask the agent which fact it would need to repeat the problem. Supply that fact from your own run.",
+        "Check that someone can tell which file to open, what to type and click, what you expected, and what appeared instead."
+      ],
+      [
+        "Give the agent your own request",
+        "Seeing the old result first gives the agent a case to check again after the change.",
+        "Open checks.html before any edit and record its result. In your usual coding agent, open the extracted folder as a local project. In Antigravity App you can add that folder to a project and use Local mode if available. Draft your request here, using the four facts from step 2. Ask for evidence before and after the fix.",
+        "Ask it to reproduce the problem and show what appeared, make the smallest change in compare.js, and keep the predictions, sample inputs and existing checks. Ask it to run checks.html or node checks.js if Node.js is already installed. Ask for how it ran the check and the actual result. If it couldn’t run it, ask it to say NOT RUN and tell you how to repeat it.",
+        "Before a fix, opening checks.html should give 3 of 4 checks passing. The check for three spaces should fail. Compare that line with your own observation."
+      ],
+      [
+        "Repeat both cases yourself",
+        "A fix can make one input work and break another. Testing the ordinary input makes that visible.",
+        "After the edit, reload app.html. Try the same three spaces and DEMO-01. Open or reload checks.html. Use your checklist to record the results.",
+        "Ask the agent to show the line it changed and the test result. If it only says “passed”, ask how it ran the check and which lines it saw.",
+        "Three spaces should show “Enter a demo code.” DEMO-01 should still show “SVM: Stay | KNN: Leave”. checks.html should report 4 of 4 passing."
+      ],
+      [
+        "Explain the fix and keep your evidence",
+        "A short explanation lets someone else repeat your check tomorrow.",
+        "Show your before and after results and explain what changed. Open the final explanation to compare it with yours. If this folder already belongs to a local Git repository and the checks pass, you can make a local commit.",
+        "Ask the agent for one sentence about why the three spaces failed before. If you choose to commit, ask it to help name the change using what you verified.",
+        "You can point to the actual result before the change, both manual results after it, and the automated run. A commit is optional."
+      ]
+    ],
+    "predictions": "My expectations before running",
+    "expectedFields": [
+      "Expected for DEMO-01",
+      "Expected for three spaces"
+    ],
+    "workedTitle": "Worked example with a different bug",
+    "worked": "A little counter should reset to zero.\nSteps: Open the counter. Click + twice, then Reset.\nInput: The counter shows 2 just before Reset.\nExpected: 0. Actual: 1.\nRequest: “Repeat these clicks and tell me what you see. Fix Reset without changing +. Then repeat the steps and check that + still adds one.”",
+    "reportTitle": "My four facts",
+    "reportFields": [
+      "Steps to repeat",
+      "Exact input",
+      "Expected result",
+      "Actual result"
+    ],
+    "sampleLabels": [
+      "E.g. Which page and which button?",
+      "E.g. Describe spaces so they’re visible in a report.",
+      "What should the page say?",
+      "Copy what the page said."
+    ],
+    "useNotes": "Insert my four facts",
+    "inserted": "Your four facts were inserted.",
+    "missing": "Fill in the four facts in step 2 first.",
+    "preserveDraft": "Your draft is already here. Review it alongside the four facts in step 2.",
+    "draftLabel": "My request to the agent",
+    "draftPlaceholder": "Write your request here in your own words.",
+    "copyEmpty": "Write something to copy first.",
+    "promptTitle": "Stuck on the wording? Open a request example",
+    "promptIntro": "Try your own wording first. If you use this example, fill the brackets with facts from your run.",
+    "prompt": "Work only in this extracted practice folder. Repeat [my steps] with [exact input] and show what you observed. I expected [expected], but saw [actual]. Make the smallest change in compare.js. Leave the predictions, sample inputs and checks as they are. Run checks.html or node checks.js and show how you ran it and its actual output. If you couldn’t run it, write NOT RUN and give me the steps to check it.",
+    "hintTitle": "Stuck on the cause? Open a hint",
+    "hint": "Compare an empty field to a field containing three spaces. At what point should they be treated alike?",
+    "revealTitle": "Did you notice? Open the explanation after your run",
+    "reveal": "A string of three spaces has characters, so the old empty-field check let it through. After trimming, it became empty and the lookup showed “Demo code not found.” Checking for empty input after trimming gives both blank inputs “Enter a demo code.” An agent could say it fixed the message after checking only one case. The same three spaces, DEMO-01 and the 4 of 4 result give you a way to verify the change.",
+    "helpTitle": "If something doesn’t open",
+    "help": "Open the extracted folder in {folder}. Double-click app.html or checks.html there. Keep compare.js and checks.js next to the HTML files. If your agent is unavailable, record the starter results and mark the agent run NOT RUN. With the mentor’s control copy you can still practise verifying both inputs. Finish the agent step once your agent is available. For a clean starter, extract the ZIP into a new folder.",
+    "checklist": [
+      "I wrote the expected results and recorded both actual results before any change.",
+      "I made or reviewed the small edit and repeated the same two inputs myself.",
+      "I saw the output from checks.html or node checks.js and can explain what changed."
+    ],
+    "quizzes": [
+      [
+        "Which report lets someone repeat the counter bug?",
+        [
+          "“Reset is broken.”",
+          "“Click + twice, then Reset. I expected 0 and saw 1.”"
+        ],
+        1,
+        "The clicks and both values give another person a case they can repeat."
+      ],
+      [
+        "Three spaces now show the right message. What should you try next?",
+        [
+          "DEMO-01 to check that the ordinary path still works.",
+          "A new phrase that wasn’t part of the exercise."
+        ],
+        0,
+        "DEMO-01 lets you check that the fix preserved something that worked before."
+      ],
+      [
+        "The agent says “tests passed”. What evidence can you use?",
+        [
+          "The check output and the same run you repeat yourself.",
+          "The agent’s summary alone."
+        ],
+        0,
+        "Look for the actual check output, then run it yourself."
+      ]
+    ],
+    "retry": "Try again.",
+    "correct": "Correct.",
+    "offline": "Open this guide and the practice files directly in a browser. The guide works offline.",
+    "previewInputs": [
+      "INPUT",
+      "ACTION",
+      "RESULT"
+    ],
+    "target": "AI development practice",
+    "startup": [
+      "In File Explorer, right-click the ZIP and choose Extract All.",
+      "In Finder, double-click the ZIP, then open the new folder.",
+      "In your file manager, right-click the ZIP and choose Extract Here or the equivalent."
+    ],
+    "beforeNormal": "Actual for DEMO-01 before the change",
+    "beforeProblem": "Actual for three spaces before the change",
+    "reruns": "My results after the change",
+    "after": [
+      "Actual for three spaces",
+      "Actual for DEMO-01",
+      "How I ran the automated check and what it reported"
+    ],
+    "whyFix": "Why did the old check fail?",
+    "save": "Save my notes as text",
+    "checksHelp": "If you already have a terminal open in the extracted folder and Node.js is installed, you can also use this command.",
+    "how": "Alternative test command",
+    "notes": "Case notes",
+    "selectedDraft": "Text selected in the request box. Press Ctrl+C to copy.",
+    "selectedDraftMac": "Text selected in the request box. Press ⌘C to copy.",
+    "boundTitle": "Want to try two more inputs?",
+    "bound": "Try an empty field, then UNKNOWN. The first should show “Enter a demo code.” and the second “Demo code not found.” Why should the messages differ?"
+  },
+  "ru": {
+    "title": "Ошибка превращается",
+    "accent": "в воспроизводимый тест",
+    "lead": "Дай агенту случай, который он сможет повторить. Затем сам проверь правку на том же вводе и на обычном примере.",
+    "note": "На уроке ML вы сравниваете SVM и KNN. Здесь отдельная страница с вымышленными прогнозами. Чтобы её проверить, открывать Colab или обучать модели не нужно.",
+    "preview": "ВЫМЫШЛЕННЫЙ ПРИМЕР",
+    "route": "Маршрут",
+    "skip": "Перейти к практике",
+    "os": "Твоя система",
+    "print": "Печать",
+    "download": "Скачать стартовый ZIP",
+    "copy": "Копировать",
+    "copied": "Скопировано.",
+    "selected": "Текст выделен. Нажми Ctrl+C.",
+    "macSelected": "Текст выделен. Нажми ⌘C.",
+    "language": "Язык",
+    "why": "Зачем",
+    "do": "Твоё действие",
+    "ask": "Что попросить у агента",
+    "check": "Как проверить",
+    "finish": "Что я могу показать",
+    "reset": "Сбросить чек-лист",
+    "resetDone": "Отметки сброшены. Записи сохранены.",
+    "count": "Проверки готовности",
+    "dirs": [
+      "Проводнике",
+      "Finder",
+      "файловом менеджере"
+    ],
+    "steps": [
+      [
+        "Открой учебную копию",
+        "Запиши ожидаемые ответы до запуска. Тогда у тебя будет с чем сравнить то, что покажет страница.",
+        "Скачай ZIP, найди его в «Загрузках» и распакуй в новую папку. Запиши оба ожидания ниже. Затем открой app.html из этой папки. В поле «Код примера» введи DEMO-01 и нажми «Показать». Замени ввод ровно тремя пробелами и нажми кнопку снова. Запиши оба фактических ответа.",
+        "Если не получается найти файлы, попроси агента найти в этой папке app.html и объяснить, как его открыть. К правке перейдёшь позже.",
+        "Для DEMO-01 ожидается «SVM: Stay | KNN: Leave». Три пробела считаются пустым вводом, ожидается «Enter a demo code.». Сохрани оба фактических ответа."
+      ],
+      [
+        "Опиши, что произошло",
+        "По твоему описанию другой человек должен суметь увидеть тот же результат. По фразе «сломалось» непонятно, что повторить.",
+        "Открой разобранный пример. Затем запиши четыре своих факта про случай с тремя пробелами. Фактическое сообщение перепиши точно, как на экране.",
+        "Если трудно составить отчёт, спроси агента, какого факта ему не хватает, чтобы повторить проблему. Добавь этот факт из своего запуска.",
+        "Проверь, что из описания понятно, какой файл открыть, что ввести и нажать, чего ты ждал и что получил."
+      ],
+      [
+        "Составь свой запрос агенту",
+        "Агенту нужен исходный результат, чтобы после правки повторить тот же случай и сравнить ответы.",
+        "До правки открой checks.html и запиши его результат. В привычном агенте открой распакованную папку как локальный проект. В Antigravity App добавь эту папку в проект и выбери Local, если режим доступен. Напиши свой запрос ниже, используя четыре факта из шага 2. Попроси показать результаты до и после правки.",
+        "Попроси повторить проблему и показать, что получилось, затем внести минимальную правку в compare.js. Прогнозы, примеры ввода и проверки надо сохранить. Попроси запустить checks.html или node checks.js, если Node.js уже установлен, и показать способ запуска и фактический вывод. Если запустить не вышло, попроси написать NOT RUN и дать шаги для повтора.",
+        "До правки в checks.html должны пройти 3 из 4 проверок. Проверка трёх пробелов должна упасть. Сопоставь её строку со своим наблюдением."
+      ],
+      [
+        "Сам повтори оба случая",
+        "Правка может помочь одному входу и сломать другой. Обычный пример позволяет это заметить.",
+        "После правки перезагрузи app.html. Введи те же три пробела и DEMO-01. Открой или обнови checks.html. Отметь результаты в чек-листе.",
+        "Попроси агента показать изменённую строку и результат проверки. Если он пишет только «прошло», уточни, как он запускал проверку и какие строки увидел.",
+        "Три пробела должны дать «Enter a demo code.». DEMO-01 по-прежнему даёт «SVM: Stay | KNN: Leave». В checks.html проходят все 4 проверки."
+      ],
+      [
+        "Объясни правку и сохрани результаты",
+        "По короткому объяснению другой человек сможет повторить твою проверку завтра.",
+        "Покажи результаты до и после и объясни, что поменялось. Сверься с финальным разбором. Если папка уже находится в локальном Git-репозитории и проверки проходят, можно сделать локальный коммит.",
+        "Попроси агента одним предложением объяснить, почему три пробела раньше давали ошибку. Если решишь делать коммит, попроси помочь назвать его по тому, что ты проверил.",
+        "Ты можешь показать фактический ответ до правки, оба ручных результата после неё и автоматический прогон. Коммит по желанию."
+      ]
+    ],
+    "predictions": "Мои ожидания до запуска",
+    "expectedFields": [
+      "Ожидаемый ответ для DEMO-01",
+      "Ожидаемый ответ для трёх пробелов"
+    ],
+    "workedTitle": "Разобранный пример с другой ошибкой",
+    "worked": "У маленького счётчика кнопка сброса должна вернуть ноль.\nШаги: открыть счётчик, дважды нажать +, затем нажать «Сброс».\nВход: перед сбросом на счётчике 2.\nОжидание: 0. Получилось: 1.\nЗапрос: «Повтори эти нажатия и скажи, что увидел. Исправь сброс, сохрани работу +. Затем повтори шаги и проверь, что + по-прежнему прибавляет единицу».",
+    "reportTitle": "Мои четыре факта",
+    "reportFields": [
+      "Шаги для повтора",
+      "Точный ввод",
+      "Ожидаемый ответ",
+      "Фактический ответ"
+    ],
+    "sampleLabels": [
+      "Какую страницу открыть? Что нажать?",
+      "Опиши пробелы словами, чтобы их можно было посчитать.",
+      "Что должна показать страница?",
+      "Перепиши ответ со страницы."
+    ],
+    "useNotes": "Вставить мои четыре факта",
+    "inserted": "Четыре факта вставлены.",
+    "missing": "Сначала заполни четыре поля на шаге 2.",
+    "preserveDraft": "Черновик уже заполнен. Сверь его с четырьмя фактами на шаге 2.",
+    "draftLabel": "Мой запрос агенту",
+    "draftPlaceholder": "Напиши запрос своими словами.",
+    "copyEmpty": "Сначала введи текст для копирования.",
+    "promptTitle": "Трудно сформулировать? Открой пример запроса",
+    "promptIntro": "Сначала попробуй сформулировать сам. Если берёшь пример, подставь в скобки факты своего запуска.",
+    "prompt": "Работай только в этой распакованной учебной папке. Повтори [мои шаги] с вводом [точный ввод] и покажи, что увидел. Я ожидал [ожидание], но получил [факт]. Внеси минимальную правку в compare.js. Сохрани прогнозы, примеры ввода и проверки. Запусти checks.html или node checks.js, покажи способ запуска и фактический вывод. Если запустить не вышло, напиши NOT RUN и дай мне шаги для проверки.",
+    "hintTitle": "Застрял на причине? Открой подсказку",
+    "hint": "Сравни пустое поле и поле с тремя пробелами. В какой момент программа должна начать обрабатывать их одинаково?",
+    "revealTitle": "А вы заметили? Открой разбор после проверки",
+    "reveal": "В строке из трёх пробелов есть символы, поэтому прежняя проверка пустого ввода её пропускала. Когда программа убирала пробелы, строка становилась пустой, а поиск показывал «Demo code not found.». Если проверять пустоту после удаления пробелов, оба пустых ввода дают «Enter a demo code.». Агент мог сказать, что исправил сообщение, проверив лишь один вход. Те же три пробела, DEMO-01 и результат 4 из 4 позволяют перепроверить правку.",
+    "helpTitle": "Если что-то не открывается",
+    "help": "Открой распакованную папку в {folder}. Дважды щёлкни там по app.html или checks.html. Файлы compare.js и checks.js должны лежать рядом с HTML. Если агент недоступен, запиши результаты стартера и отметь запуск агента как NOT RUN. На контрольной копии у ментора можно потренировать проверку обоих входов. Закончи шаг с агентом, когда он снова будет доступен. Для чистого старта распакуй ZIP в новую папку.",
+    "checklist": [
+      "Я записал ожидания, а затем получил и сохранил оба фактических ответа до правки.",
+      "Я внёс или просмотрел небольшую правку и сам повторил оба ввода.",
+      "Я видел вывод checks.html или node checks.js и могу объяснить, что поменялось."
+    ],
+    "quizzes": [
+      [
+        "По какому описанию можно повторить ошибку счётчика?",
+        [
+          "«Сброс сломан».",
+          "«Дважды нажми +, потом “Сброс”. Я ожидал 0, а увидел 1»."
+        ],
+        1,
+        "В отчёте есть нажатия и оба числа. По ним можно повторить случай."
+      ],
+      [
+        "Три пробела теперь дают верное сообщение. Что проверить дальше?",
+        [
+          "DEMO-01, чтобы убедиться, что обычный случай всё ещё работает.",
+          "Новую фразу, которой не было в задании."
+        ],
+        0,
+        "DEMO-01 покажет, сохранилось ли то, что работало до изменения."
+      ],
+      [
+        "Агент пишет «тесты пройдены». Как проверить его слова?",
+        [
+          "Посмотреть фактический вывод проверки и повторить запуск самому.",
+          "Поверить одному сообщению агента."
+        ],
+        0,
+        "Найди фактический вывод и сам повтори проверку."
+      ]
+    ],
+    "retry": "Попробуй ещё раз.",
+    "correct": "Верно.",
+    "offline": "Инструкция и учебные файлы открываются прямо в браузере. Инструкция работает офлайн.",
+    "previewInputs": [
+      "ВВОД",
+      "ДЕЙСТВИЕ",
+      "РЕЗУЛЬТАТ"
+    ],
+    "target": "Практика AI Development",
+    "startup": [
+      "В Проводнике щёлкни правой кнопкой по ZIP и выбери «Извлечь всё».",
+      "В Finder дважды щёлкни по ZIP, затем открой новую папку.",
+      "В файловом менеджере щёлкни правой кнопкой по ZIP и выбери «Извлечь сюда» или похожий пункт."
+    ],
+    "beforeNormal": "Фактический ответ для DEMO-01 до правки",
+    "beforeProblem": "Фактический ответ для трёх пробелов до правки",
+    "reruns": "Мои результаты после правки",
+    "after": [
+      "Фактический ответ для трёх пробелов",
+      "Фактический ответ для DEMO-01",
+      "Как я запустил автоматическую проверку и что она показала"
+    ],
+    "whyFix": "Почему старая проверка пропускала три пробела?",
+    "save": "Сохранить записи в текстовый файл",
+    "checksHelp": "Если в распакованной папке открыт терминал и Node.js уже установлен, эту же проверку можно запустить командой.",
+    "how": "Команда для проверки",
+    "notes": "Записи о проверке",
+    "selectedDraft": "Текст запроса выделен. Нажми Ctrl+C.",
+    "selectedDraftMac": "Текст запроса выделен. Нажми ⌘C.",
+    "boundTitle": "Хочешь попробовать ещё два ввода?",
+    "bound": "Проверь пустое поле, затем введи UNKNOWN. В первом случае должно появиться «Enter a demo code.», во втором — «Demo code not found.». Почему сообщения отличаются?"
+  },
+  "uz": {
+    "title": "Xatoni qayta bajariladigan",
+    "accent": "testga aylantir",
+    "lead": "Koding agentingga xatoni takrorlash uchun aniq misol ber. So‘ng tuzatishni xuddi shu kiritma va oddiy misol bilan o‘zing tekshir.",
+    "note": "ML darsida SVM va KNN’ni taqqoslaysiz. Bu mashqda alohida sahifa va uydirma bashoratlar bor. Uni tekshirish uchun Colab ochish yoki modelni o‘qitish shart emas.",
+    "preview": "UYDIRMA MISOL",
+    "route": "Mashq bosqichlari",
+    "skip": "Mashqqa o‘tish",
+    "os": "Tiziming",
+    "print": "Chop etish",
+    "download": "Boshlang‘ich ZIP’ni yuklab olish",
+    "copy": "Nusxalash",
+    "copied": "Nusxalandi.",
+    "selected": "Matn belgilandi. Nusxalash uchun Ctrl+C tugmalarini bos.",
+    "macSelected": "Matn belgilandi. Nusxalash uchun ⌘C tugmalarini bos.",
+    "language": "Til",
+    "why": "Nima uchun",
+    "do": "Nima qilasan",
+    "ask": "Agentdan nimani so‘rash",
+    "check": "Qanday tekshirasan",
+    "finish": "Nimani ko‘rsata olaman",
+    "reset": "Belgilarni olib tashlash",
+    "resetDone": "Belgilar olib tashlandi. Yozuvlaring saqlandi.",
+    "count": "Bajarilgan bandlar",
+    "dirs": [
+      "File Explorer",
+      "Finder",
+      "fayl menejeri"
+    ],
+    "steps": [
+      [
+        "Mashq nusxasini och",
+        "Sinashdan oldin qanday javob kutayotganingni yoz. Shunda sahifa javobini nima bilan solishtirishni bilasan.",
+        "ZIP’ni yuklab ol, yuklamalar papkasidan top va yangi papkaga chiqar. Avval kutgan ikkala javobingni quyida yoz. Keyin shu papkadagi app.html faylini och. «Код примера» (misol kodi) maydoniga DEMO-01 yoz va «Показать» (Ko‘rsatish) tugmasini bos. Kiritmani roppa-rosa uchta probel bilan almashtir va yana bos. Chiqqan ikkala javobni yoz.",
+        "Fayllarni topa olmasang, agentdan shu papkadagi app.html faylini topib, uni qanday ochishni tushuntirishini so‘ra. Tuzatishga keyin o‘tasan.",
+        "DEMO-01 uchun «SVM: Stay | KNN: Leave» chiqishi kerak. Uchta probel bo‘sh kiritma hisoblanadi va javob «Enter a demo code.» bo‘lishi kerak. Ikkala haqiqiy javobni yozib qo‘y."
+      ],
+      [
+        "Nima bo‘lganini yoz",
+        "Hisobotingni o‘qigan odam xuddi shu natijani ko‘ra olishi kerak. «Ishlamayapti» degan gapdan nimani takrorlash kerakligi bilinmaydi.",
+        "Tayyor misolni och. Keyin uchta probel kiritilgan holat haqida to‘rtta fakt yoz. Sahifadagi haqiqiy javobni aynan ko‘chir.",
+        "Hisobot yozish qiyin bo‘lsa, agentdan xatoni takrorlash uchun qaysi fakt yetishmayotganini so‘ra. O‘zing ko‘rgan natijadan shu faktni qo‘sh.",
+        "Qaysi faylni ochish, nima yozish va qaysi tugmani bosish, qanday javob kutganing va nima chiqqani tushunarli bo‘lsin."
+      ],
+      [
+        "Agent uchun o‘z so‘rovingni yoz",
+        "Tuzatishdan oldingi natija agentga ayni holatni tuzatishdan keyin ham tekshirish imkonini beradi.",
+        "O‘zgarishdan oldin checks.html faylini och va natijani yoz. Odatdagi agentingda arxivdan chiqarilgan papkani mahalliy loyiha sifatida och. Antigravity App’da shu papkani loyihaga qo‘shib, agar mavjud bo‘lsa, Local rejimini tanla. 2-bosqichdagi to‘rtta faktdan foydalanib, quyida so‘rov yoz. O‘zgarishdan oldingi va keyingi natijani ko‘rsatishini so‘ra.",
+        "Xatoni takrorlab, natijani ko‘rsatishini va compare.js faylida eng kichik o‘zgarishni qilishini so‘ra. Bashoratlar, kiritma misollari va tekshiruvlar saqlansin. checks.html faylini ochishini yoki Node.js o‘rnatilgan bo‘lsa node checks.js buyrug‘ini ishlatishini so‘ra. Qanday ishga tushirgani va haqiqiy natijani ko‘rsatsin. Ishga tushira olmasa, NOT RUN deb yozsin va tekshirish yo‘lini aytsin.",
+        "Tuzatishdan oldin checks.html faylida 4 tadan 3 ta tekshiruv o‘tishi kerak. Uchta probel tekshiruvi o‘tmasligi kerak. Shu qatorni o‘zing ko‘rgan javob bilan solishtir."
+      ],
+      [
+        "Ikkala holatni o‘zing takrorla",
+        "Tuzatish bitta holatni to‘g‘rilab, boshqasini buzishi mumkin. Oddiy misol buni sezishga yordam beradi.",
+        "Tuzatishdan keyin app.html sahifasini yangila. Xuddi o‘sha uchta probelni va DEMO-01 ni sinab ko‘r. checks.html faylini och yoki sahifani yangila. Ro‘yxatda natijalarni belgilab bor.",
+        "Agentdan o‘zgargan qator va tekshiruv natijasini so‘ra. U faqat «o‘tdi» desa, tekshiruvni qanday ishga tushirganini va qaysi qatorlarni ko‘rganini so‘ra.",
+        "Uchta probel «Enter a demo code.» xabarini berishi kerak. DEMO-01 uchun hamon «SVM: Stay | KNN: Leave» chiqadi. checks.html da to‘rttala tekshiruv o‘tishi kerak."
+      ],
+      [
+        "Tuzatishni tushuntir va dalilni saqla",
+        "Qisqa izoh orqali ertaga boshqa odam ham tekshiruvingni takrorlay oladi.",
+        "Oldingi va keyingi natijalarni ko‘rsat, nima o‘zgarganini tushuntir. Izohingni oxirgi tushuntirish bilan solishtir. Papka allaqachon mahalliy Git repozitoriysida bo‘lsa va tekshiruvlar o‘tsa, mahalliy commit qilishing mumkin.",
+        "Agentdan uchta probel oldin nega xato berganini bir gapda tushuntirishini so‘ra. Commit qilishni tanlasang, tekshirgan o‘zgarishingga mos nom so‘ra.",
+        "Tuzatishdan oldingi haqiqiy javobni, keyingi ikkita qo‘lda tekshiruv natijasini va avtomatik tekshiruv natijasini ko‘rsata olasan. Commit ixtiyoriy."
+      ]
+    ],
+    "predictions": "Sinashdan oldin kutgan javoblarim",
+    "expectedFields": [
+      "DEMO-01 uchun kutgan javobim",
+      "Uchta probel uchun kutgan javobim"
+    ],
+    "workedTitle": "Boshqa xato bo‘yicha tayyor misol",
+    "worked": "Kichik hisoblagichni tiklash tugmasi qiymatni nolga qaytarishi kerak.\nQadamlar: hisoblagichni och, + tugmasini ikki marta bos, keyin «Tiklash» tugmasini bos.\nBoshlang‘ich qiymat: tiklashdan oldin hisoblagichda 2 turibdi.\nKutilgan natija: 0. Haqiqiy natija: 1.\nSo‘rov: «Shu tugmalarni bosib, nima chiqqanini ayt. Tiklashni tuzat, + tugmasining ishini saqla. So‘ng qadamlarni takrorla va + hali ham bir qo‘shishini tekshir».",
+    "reportTitle": "Mening to‘rtta faktim",
+    "reportFields": [
+      "Takrorlash qadamlari",
+      "Aniq kiritma",
+      "Kutilgan javob",
+      "Haqiqiy javob"
+    ],
+    "sampleLabels": [
+      "Qaysi sahifani ochish va qaysi tugmani bosish kerak?",
+      "Probellar sonini so‘z bilan yoz.",
+      "Sahifa nimani ko‘rsatishi kerak?",
+      "Sahifadagi javobni aynan ko‘chir."
+    ],
+    "useNotes": "To‘rtta faktimni qo‘yish",
+    "inserted": "To‘rtta fakt qo‘yildi.",
+    "missing": "Avval 2-bosqichdagi to‘rtta maydonni to‘ldir.",
+    "preserveDraft": "Qoralamangda matn bor. Uni 2-bosqichdagi to‘rtta fakt bilan solishtir.",
+    "draftLabel": "Agentga yozgan so‘rovim",
+    "draftPlaceholder": "So‘rovingni o‘z so‘zlaring bilan yoz.",
+    "copyEmpty": "Avval nusxalash uchun matn yoz.",
+    "promptTitle": "So‘rov yozish qiyinmi? Misolni och",
+    "promptIntro": "Avval o‘zing yozib ko‘r. Misoldan foydalansang, qavs ichiga o‘zing ko‘rgan faktlarni yoz.",
+    "prompt": "Faqat arxivdan chiqarilgan mashq papkasida ishla. [Qadamlarim]ni [aniq kiritma] bilan takrorla va ko‘rgan natijangni ko‘rsat. Men [kutilgan javob]ni kutdim, lekin [haqiqiy javob] chiqdi. compare.js faylida eng kichik o‘zgarishni qil. Bashoratlar, kiritma misollari va tekshiruvlarni saqla. checks.html yoki node checks.js orqali tekshiruvni ishga tushir va qanday ishga tushirganingni hamda haqiqiy natijani ko‘rsat. Ishga tushira olmasang, NOT RUN deb yoz va o‘zim tekshirishim uchun qadamlarni ber.",
+    "hintTitle": "Sababini topa olmadingmi? Yordamni och",
+    "hint": "Bo‘sh maydon va uchta probel bor maydonni solishtir. Dastur ularni qaysi paytdan bir xil deb olishi kerak?",
+    "revealTitle": "Payqadingmi? Tekshiruvdan keyin izohni och",
+    "reveal": "Uchta probel ham belgilar, shu bois avvalgi bo‘sh maydon tekshiruvidan o‘tgan. Dastur probellarni olib tashlagach, satr bo‘sh qolgan va qidiruv «Demo code not found.» xabarini chiqargan. Bo‘shlikni probellarni olib tashlagandan keyin tekshirsak, ikkala bo‘sh kiritma uchun «Enter a demo code.» chiqadi. Agent bitta kiritmani tekshirib, xabar tuzalganini aytishi mumkin edi. Ayni uchta probel, DEMO-01 va to‘rtta muvaffaqiyatli tekshiruv o‘zgarishni qayta tekshirishga yordam beradi.",
+    "helpTitle": "Biror fayl ochilmasa",
+    "help": "Arxivdan chiqarilgan papkani {folder} orqali och. U yerdagi app.html yoki checks.html faylini ikki marta bos. compare.js va checks.js HTML fayllari yonida tursin. Agent mavjud bo‘lmasa, boshlang‘ich natijalarni yoz va agent ishini NOT RUN deb belgilab qo‘y. Mentor nazorat nusxasini bersa, ikkala kiritmani qayta tekshir. Agent ishga tushgach, u bilan bajariladigan bosqichni tugat. Toza nusxa uchun ZIP’ni yangi papkaga chiqar.",
+    "checklist": [
+      "O‘zgarishdan oldin kutgan javoblarimni yozdim va ikkala haqiqiy javobni qayd qildim.",
+      "Kichik o‘zgarishni kiritdim yoki ko‘rdim va ikkala kiritmani o‘zim takrorladim.",
+      "checks.html yoki node checks.js natijasini ko‘rdim va nima o‘zgarganini tushuntira olaman."
+    ],
+    "quizzes": [
+      [
+        "Qaysi hisobot hisoblagich xatosini takrorlashga yordam beradi?",
+        [
+          "«Tiklash ishlamayapti».",
+          "+ tugmasini ikki marta, keyin «Tiklash»ni bos. Men 0 ni kutdim, 1 chiqdi."
+        ],
+        1,
+        "Tugmalar va ikkala qiymat bor. Boshqa odam ham shu holatni takrorlay oladi."
+      ],
+      [
+        "Uchta probel uchun to‘g‘ri xabar chiqdi. Endi nimani sinaysan?",
+        [
+          "Oddiy holat hamon ishlashini tekshirish uchun DEMO-01 ni.",
+          "Mashqda bo‘lmagan yangi iborani."
+        ],
+        0,
+        "DEMO-01 tuzatishdan oldin ishlagan holat saqlanganini tekshirishga yordam beradi."
+      ],
+      [
+        "Agent «testlar o‘tdi» dedi. Buni qanday tekshirasan?",
+        [
+          "Tekshiruv natijasini ko‘raman va o‘zim qayta ishga tushiraman.",
+          "Agentning gapiga qarab xulosa qilaman."
+        ],
+        0,
+        "Haqiqiy natijani ko‘r va tekshiruvni o‘zing takrorla."
+      ]
+    ],
+    "retry": "Yana urinib ko‘r.",
+    "correct": "To‘g‘ri.",
+    "offline": "Yo‘riqnoma va mashq fayllari brauzerda ochiladi. Yo‘riqnoma internetsiz ishlaydi.",
+    "previewInputs": [
+      "KIRITMA",
+      "AMAL",
+      "NATIJA"
+    ],
+    "target": "AI Development mashqi",
+    "startup": [
+      "File Explorer’da ZIP ustiga o‘ng tugma bilan bosib, Extract All (Hammasini chiqarish) bandini tanla.",
+      "Finder’da ZIP’ni ikki marta bos, keyin yangi papkani och.",
+      "Fayl menejerida ZIP ustiga o‘ng tugma bilan bosib, Extract Here (Shu yerga chiqarish) yoki unga mos bandni tanla."
+    ],
+    "beforeNormal": "Tuzatishdan oldin DEMO-01 uchun chiqqan javob",
+    "beforeProblem": "Tuzatishdan oldin uchta probel uchun chiqqan javob",
+    "reruns": "Tuzatishdan keyingi natijalarim",
+    "after": [
+      "Uchta probel uchun chiqqan javob",
+      "DEMO-01 uchun chiqqan javob",
+      "Avtomatik tekshiruvni qanday ishga tushirdim va nima chiqdi"
+    ],
+    "whyFix": "Avvalgi tekshiruv uchta probelni nega o‘tkazib yuborgan?",
+    "save": "Yozuvlarimni matn fayli qilib saqlash",
+    "checksHelp": "Arxivdan chiqarilgan papkada terminal ochiq va Node.js o‘rnatilgan bo‘lsa, shu tekshiruvni buyruq bilan ham bajarishing mumkin.",
+    "how": "Muqobil tekshiruv buyrug‘i",
+    "notes": "Tekshiruv yozuvlari",
+    "selectedDraft": "So‘rov matni belgilandi. Ctrl+C tugmalarini bos.",
+    "selectedDraftMac": "So‘rov matni belgilandi. ⌘C tugmalarini bos.",
+    "boundTitle": "Yana ikkita kiritmani sinab ko‘rasanmi?",
+    "bound": "Maydonni bo‘sh qoldirib tekshir, so‘ng UNKNOWN yozib sinab ko‘r. Birinchisida «Enter a demo code.», ikkinchisida «Demo code not found.» chiqishi kerak. Nega xabarlar bir-biridan farq qiladi?"
+  }
+}
+</script>
+<script type="application/octet-stream" id="starter-archive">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</script>
+<script>
+'use strict';
+const copyData = JSON.parse(document.querySelector('#locales').textContent);
+const embeddedArchive = document.querySelector('#starter-archive').textContent.trim();
+const osNames = ['Windows', 'macOS', 'Linux'];
+const storageKey = 'AI-M4C4-repeatable-test-v1';
+const notes = {lang: 'en', os: 0, fields: {}, checklist: {}, quiz: {}};
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (saved && copyData[saved.lang] && osNames[saved.os]) Object.assign(notes, saved);
+} catch (_) {
+  // The practice also works if local storage is unavailable for local files.
+}
+const save = () => {
+  try { localStorage.setItem(storageKey, JSON.stringify(notes)); } catch (_) {}
+};
+const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
+  ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
+const codeNames = /\b(app\.html|checks\.html|compare\.js|checks\.js|node checks\.js|DEMO-01|NOT RUN)\b/g;
+const format = value => escape(value).replace(codeNames, '<code>$1</code>');
+const content = () => copyData[notes.lang];
+const app = document.querySelector('#app');
+
+function say(message) {
+  const toast = document.querySelector('#toast');
+  window.clearTimeout(say.timer);
+  toast.textContent = message;
+  toast.dataset.active = 'true';
+  say.timer = window.setTimeout(() => delete toast.dataset.active, 4400);
+}
+
+function details(id, title, body, className = '') {
+  return '<details id="' + id + '" class="' + className + '"><summary>' + escape(title) +
+    '</summary><div class="details-body">' + body + '</div></details>';
+}
+
+function field(key, label, placeholder = '') {
+  return '<label class="debug-field"><span>' + escape(label) + '</span><textarea' +
+    ' id="' + key + '" data-field="' + key + '" spellcheck="false" placeholder="' +
+    escape(placeholder) + '">' + escape(notes.fields[key]) + '</textarea></label>';
+}
+
+function box(title, body) {
+  return '<div class="tool debug-record"><h3>' + escape(title) + '</h3><div class="debug-form">' + body + '</div></div>';
+}
+
+function command(id, label, value) {
+  return '<div class="cmd debug-terminal"><div class="cmd-bar"><span class="cmd-label">' +
+    escape(label) + '</span><button type="button" class="copy" data-copy="' + id +
+    '">' + escape(content().copy) + '</button></div><pre id="' + id + '">' + escape(value) + '</pre></div>';
+}
+
+function quiz(index) {
+  const [question, choices] = content().quizzes[index];
+  return '<div class="rule-card debug-quiz" aria-labelledby="quiz-' + index + '"><h3 id="quiz-' + index +
+    '">' + escape(question) + '</h3><div class="debug-choices">' + choices.map((choice, i) =>
+      '<button type="button" class="debug-choice" data-quiz="' + index + '" data-choice="' + i +
+      '" aria-pressed="' + (notes.quiz[index] === i) + '">' + escape(choice) + '</button>').join('') +
+    '</div><p class="debug-feedback" id="feedback-' + index + '" role="status"></p></div>';
+}
+
+function updateQuiz(index) {
+  const d = content();
+  const result = document.querySelector('#feedback-' + index);
+  const picked = notes.quiz[index];
+  if (picked === undefined) return;
+  const valid = picked === d.quizzes[index][2];
+  result.textContent = valid ? d.correct + ' ' + d.quizzes[index][3] : d.retry;
+  result.dataset.correct = valid;
+}
+
+function checklist() {
+  const d = content();
+  return '<div class="check-box debug-check"><div class="check-top"><div class="check-top-row"><h3>' +
+    escape(d.finish) + '</h3><span class="count" data-count></span></div><div class="meter" role="progressbar" aria-label="' +
+    escape(d.count) + '" aria-valuemin="0" aria-valuemax="3"><div></div></div></div><div class="checks">' +
+    d.checklist.map((item, i) => '<label class="check-row"><input type="checkbox" data-check="' + i + '"' +
+      (notes.checklist[i] ? ' checked' : '') + '><span>' + escape(item) + '</span></label>').join('') +
+    '</div><div class="check-bottom"><button class="reset" type="button" data-reset>' + escape(d.reset) +
+    '</button><button class="download" type="button" data-save>' + escape(d.save) + '</button></div></div>';
+}
+
+function updateCount() {
+  const count = Object.values(notes.checklist).filter(Boolean).length;
+  document.querySelectorAll('[data-count]').forEach(el => el.textContent = count + ' / 3');
+  document.querySelectorAll('[role=progressbar]').forEach(el => {
+    el.setAttribute('aria-valuenow', count);
+    el.firstElementChild.style.width = (count / 3 * 100) + '%';
+  });
+}
+
+function render() {
+  const d = content();
+  const open = new Set([...app.querySelectorAll('details[open]')].map(el => el.id));
+  document.documentElement.lang = notes.lang;
+  document.title = 'AI-M4C4 · ' + d.title + ' ' + d.accent;
+  document.querySelector('#skip').textContent = d.skip;
+  document.querySelector('#languages').setAttribute('aria-label', d.language);
+  document.querySelectorAll('[data-lang]').forEach(button => {
+    button.setAttribute('aria-pressed', button.dataset.lang === notes.lang);
+  });
+
+  const help = () => details('recovery', d.helpTitle, '<p data-recover>' + format(d.help.replace('{folder}', d.dirs[notes.os])) + '</p>');
+  const steps = d.steps.map(([title, why, action, ask, check], i) => {
+    let extra = '';
+    if (i === 0) {
+      extra = '<div class="download-row"><a class="download primary" id="starter-download" download="M4C4_Starter.zip" href="data:application/zip;base64,' +
+        embeddedArchive + '">' + escape(d.download) + '</a></div><p class="note debug-filter" data-startup>' +
+        escape(d.startup[notes.os]) + '</p>' +
+        box(d.predictions, d.expectedFields.map((label,j) => field('expected-' + j,label)).join('')) +
+        box(d.notes, field('before-normal', d.beforeNormal) + field('before-problem',d.beforeProblem)) + help();
+    }
+    if (i === 1) {
+      extra = details('example', d.workedTitle, '<p class="debug-static">' + escape(d.worked) + '</p>') +
+        box(d.reportTitle, d.reportFields.map((label,j) => field('fact-' + j,label,d.sampleLabels[j])).join('')) + quiz(0);
+    }
+    if (i === 2) {
+      extra = '<div class="tool debug-record debug-draft">' + field('request',d.draftLabel,d.draftPlaceholder) +
+        '<div class="debug-actions"><button type="button" class="download" data-insert>' + escape(d.useNotes) +
+        '</button><button type="button" class="download" data-copy="request">' + escape(d.copy) + '</button></div></div>' +
+        details('prompt-example',d.promptTitle,'<p>' + escape(d.promptIntro) + '</p>' + command('example-prompt',d.promptTitle,d.prompt),'prompt-box') +
+        details('execution',d.how,'<p>' + escape(d.checksHelp) + '</p>' + command('test-command',d.how,'node checks.js')) +
+        details('clue',d.hintTitle,'<p>' + escape(d.hint) + '</p>');
+    }
+    if (i === 3) {
+      extra = box(d.reruns,d.after.map((label,j) => field('after-' + j,label)).join('')) + quiz(1) + quiz(2) +
+        details('boundaries',d.boundTitle,'<p>' + format(d.bound) + '</p>');
+    }
+    if (i === 4) {
+      extra = box(d.notes, field('reason',d.whyFix)) + checklist() +
+        details('reveal',d.revealTitle,'<p>' + format(d.reveal) + '</p>');
+    }
+    return '<section id="step-' + (i + 1) + '" aria-labelledby="step-title-' + i +
+      '"><div class="section-head"><span class="step-num" aria-hidden="true">0' + (i + 1) +
+      '</span><div><h2 id="step-title-' + i + '">' + escape(title) + '</h2><p>' + escape(d.why) +
+      ' · ' + escape(why) + '</p></div></div><div class="debug-steps"><div><h3>' + escape(d.do) +
+      '</h3><p>' + format(action) + '</p></div><div><h3>' + escape(d.ask) + '</h3><p>' +
+      format(ask) + '</p></div><div class="result-box"><h3>' + escape(d.check) + '</h3><p>' +
+      format(check) + '</p></div></div>' + extra + '</section>';
+  }).join('');
+
+  const previewValues = ['DEMO-01', '«Показать»', 'SVM: Stay | KNN: Leave'];
+  const preview = d.previewInputs.map((label,i) => '<div class="case-row"><strong>' + escape(label) +
+    '</strong><code>' + escape(previewValues[i]) + '</code></div>').join('');
+  const nav = d.steps.map(([title],i) => '<a href="#step-' + (i + 1) + '"><b aria-hidden="true">0' + (i + 1) +
+    '</b>' + escape(title) + '</a>').join('');
+  app.innerHTML = '<div class="wrap" id="top"><div class="hero debug-hero"><p class="eyebrow">AI-M4C4 · ' + escape(d.target) +
+    '</p><div class="hero-grid"><div><h1>' + escape(d.title) + ' <span>' + escape(d.accent).replace(/^\u0432 /,'\u0432\u00a0') + '</span></h1><p class="lede">' +
+    escape(d.lead) + '</p><p class="hero-note">' + escape(d.note) + '</p></div><figure class="hero-sketch debug-sketch"><figcaption class="sketch-top">' +
+    escape(d.preview) + '</figcaption>' + preview + '</figure></div></div><div class="settings-bar"><div class="setting-group"><span class="control-label" id="os-label">' +
+    escape(d.os) + '</span><div class="segmented" role="group" aria-labelledby="os-label">' + osNames.map((name,i) =>
+      '<button type="button" data-os="' + i + '" aria-pressed="' + (notes.os === i) + '">' + name + '</button>').join('') +
+    '</div></div><button class="print" type="button" data-print>' + escape(d.print) +
+    ' ↗</button></div><div class="layout"><nav class="side debug-track" aria-label="' + escape(d.route) + '"><p>' +
+    escape(d.route) + '</p>' + nav + '<div class="side-bottom"><span class="count" data-count></span><div class="meter" role="progressbar" aria-label="' +
+    escape(d.count) + '" aria-valuemin="0" aria-valuemax="3"><div></div></div><p class="debug-micro">' +
+    escape(d.count) + '</p></div></nav><main class="content" id="guide" tabindex="-1">' + steps +
+    '</main></div></div><footer><div class="wrap footer-row"><strong>AI/ML FUNDAMENTALS · AI-M4C4</strong><span>' +
+    escape(d.offline) + '</span></div></footer>';
+  open.forEach(id => { const detail = document.getElementById(id); if (detail) detail.open = true; });
+  d.quizzes.forEach((_,i) => updateQuiz(i));
+  updateCount();
+}
+
+async function copyText(id) {
+  const el = document.getElementById(id);
+  const d = content();
+  const text = el instanceof HTMLTextAreaElement ? el.value : el.textContent;
+  if (!text.trim()) { say(d.copyEmpty); return; }
+  try {
+    await navigator.clipboard.writeText(text);
+    say(d.copied);
+  } catch (_) {
+    if (el instanceof HTMLTextAreaElement) {
+      el.focus({preventScroll:true});
+      el.select();
+      say(notes.os === 1 ? d.selectedDraftMac : d.selectedDraft);
+      return;
+    }
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    say(notes.os === 1 ? d.macSelected : d.selected);
+  }
+}
+
+function saveText() {
+  const d = content();
+  const material = [
+    ...d.expectedFields.map((label,i) => [label,'expected-' + i]), [d.beforeNormal,'before-normal'],
+    [d.beforeProblem,'before-problem'], ...d.reportFields.map((label,i) => [label,'fact-' + i]),
+    [d.draftLabel,'request'], ...d.after.map((label,i) => [label,'after-' + i]), [d.whyFix,'reason']
+  ];
+  const body = material.map(([label,key]) => label + '\n' + (notes.fields[key] ?? '')).join('\n\n');
+  const checklistText = d.checklist.map((item,i) => (notes.checklist[i] ? '[x] ' : '[ ] ') + item).join('\n');
+  const url = URL.createObjectURL(new Blob(['AI-M4C4\n\n',body,'\n\n',checklistText,'\n'],{type:'text/plain;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'M4C4_My_Checks.txt';
+  app.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function insertNotes() {
+  const d = content();
+  const facts = d.reportFields.map((label,i) => [label, notes.fields['fact-' + i]]);
+  if (facts.some(([,value]) => !value?.trim())) { say(d.missing); return; }
+  const draft = document.querySelector('#request');
+  if (draft.value.trim()) { draft.focus(); say(d.preserveDraft); return; }
+  draft.value = facts.map(([label,value]) => label + '\n' + value.trim()).join('\n\n') + '\n\n';
+  notes.fields.request = draft.value;
+  save();
+  draft.focus();
+  draft.setSelectionRange(draft.value.length,draft.value.length);
+  say(d.inserted);
+}
+
+document.addEventListener('input', event => {
+  const key = event.target.dataset.field;
+  if (key) { notes.fields[key] = event.target.value; save(); }
+});
+document.addEventListener('change', event => {
+  const key = event.target.dataset.check;
+  if (key !== undefined) {
+    notes.checklist[key] = event.target.checked;
+    save();
+    updateCount();
+  }
+});
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const d = content();
+  const {lang,os,copy,quiz,choice} = button.dataset;
+  if (lang) { notes.lang = lang; save(); render(); }
+  if (os !== undefined) {
+    notes.os = Number(os);
+    document.querySelectorAll('[data-os]').forEach(el => el.setAttribute('aria-pressed', el.dataset.os === os));
+    document.querySelector('[data-startup]').textContent = d.startup[notes.os];
+    document.querySelector('[data-recover]').innerHTML = format(d.help.replace('{folder}',d.dirs[notes.os]));
+    save();
+  }
+  if (copy) copyText(copy);
+  if (quiz !== undefined) {
+    notes.quiz[quiz] = Number(choice);
+    document.querySelectorAll('[data-quiz="' + quiz + '"]').forEach(el => el.setAttribute('aria-pressed',el === button));
+    save();
+    updateQuiz(quiz);
+  }
+  if ('insert' in button.dataset) insertNotes();
+  if ('save' in button.dataset) saveText();
+  if ('reset' in button.dataset) {
+    notes.checklist = {};
+    document.querySelectorAll('[data-check]').forEach(el => { el.checked = false; });
+    save();
+    updateCount();
+    say(d.resetDone);
+  }
+  if ('print' in button.dataset) window.print();
+});
+render();
+</script>
+</body>
+</html>

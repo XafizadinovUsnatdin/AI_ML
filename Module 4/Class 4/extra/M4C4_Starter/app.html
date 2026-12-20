@@ -1,0 +1,4 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сравнение прогнозов</title></head>
+<body><main><h1>Сравнение прогнозов</h1><p>Учебные примеры вымышлены. Введите DEMO-01, чтобы увидеть два сохранённых прогноза.</p><form id="lookup"><label for="code">Код примера</label> <input id="code" autocomplete="off"> <button>Показать</button></form><p id="result" role="status" aria-live="polite"></p></main>
+<script src="compare.js"></script><script>document.getElementById('lookup').addEventListener('submit', function (event) { event.preventDefault(); document.getElementById('result').textContent = comparePredictions(document.getElementById('code').value); });</script></body></html>
