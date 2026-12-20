@@ -1,0 +1,40 @@
+{
+  "profile": {
+    "balancing": "none",
+    "encoding": "onehot",
+    "scaler": "standard",
+    "selection": "mi",
+    "threshold": 0.5
+  },
+  "result_signature": "03bbf7618682a3c5e0e63c0499b4a672347831ad05e2ab5e77733bce716ce99c",
+  "schema": [
+    "SeniorCitizen",
+    "tenure",
+    "MonthlyCharges",
+    "TotalCharges",
+    "gender",
+    "Partner",
+    "Dependents",
+    "PhoneService",
+    "MultipleLines",
+    "InternetService",
+    "OnlineSecurity",
+    "OnlineBackup",
+    "DeviceProtection",
+    "TechSupport",
+    "StreamingTV",
+    "StreamingMovies",
+    "Contract",
+    "PaperlessBilling",
+    "PaymentMethod"
+  ],
+  "source_sha256": "16320c9c1ec72448db59aa0a26a0b95401046bef5d02fd3aeb906448e3055e91",
+  "split_sha256": "40ec4acb390c431498768541f692eb49c451595eb9d697652efe2abdb5a1f6b9",
+  "test": "sealed",
+  "versions": {
+    "imblearn": "0.13.0",
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "sklearn": "1.6.1"
+  }
+}
