@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git & GitHub — Интерактивный старт</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        gh: {
+                            bg: '#0d1117',
+                            card: '#161b22',
+                            elevated: '#1f242d',
+                            border: '#30363d',
+                            text: '#e6edf3',
+                            muted: '#8b949e',
+                            blue: '#58a6ff',
+                            green: '#238636',
+                            greenBright: '#3fb950'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 9999px; }
+        
+        .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .zone-pulse { animation: pulseGlow 0.7s ease-out; }
+        @keyframes pulseGlow {
+            0% { transform: scale(0.98); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.6); }
+            50% { transform: scale(1.01); box-shadow: 0 0 0 8px rgba(59, 130, 246, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+
+        .token-highlight {
+            background: rgba(88, 166, 255, 0.18);
+            color: #79c0ff;
+            padding: 1px 6px;
+            border-radius: 6px;
+            border: 1px dashed rgba(88, 166, 255, 0.45);
+        }
+        html:not(.dark) .token-highlight {
+            background: rgba(37, 99, 235, 0.1);
+            color: #1d4ed8;
+            border-color: rgba(37, 99, 235, 0.35);
+        }
+
+        .flow-arrow {
+            stroke-dasharray: 6;
+            animation: dashMove 12s linear infinite;
+        }
+        @keyframes dashMove {
+            to { stroke-dashoffset: -120; }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-gh-bg text-slate-900 dark:text-gh-text font-sans min-h-screen flex flex-col selection:bg-blue-500 selection:text-white transition-colors duration-200">
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Onboarding Modal (Device & Language Picker) -->
+    <div id="welcome-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-gh-card border border-slate-200 dark:border-gh-border rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl fade-in space-y-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-white shadow-lg">
+                        <i class="fa-brands fa-git-alt text-3xl"></i>
+                    </div>
+                    <div>
+                        <h2 id="modal-title" class="text-xl font-extrabold">Добро пожаловать в Git!</h2>
+                        <p id="modal-subtitle" class="text-xs text-slate-500 dark:text-gh-muted">Настроим учебник под тебя за 5 секунд</p>
+                    </div>
+                </div>
+                <button onclick="closeWelcomeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-gh-elevated text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Step 1: Language -->
+            <div class="space-y-2">
+                <label id="modal-lang-label" class="block text-xs font-bold uppercase tracking-wider text-slate-400">1. Выбери язык / Tilni tanlang / Choose language</label>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button onclick="setLanguage('ru')" id="modal-lang-ru" class="p-3 rounded-2xl border-2 text-center font-semibold text-sm transition flex flex-col items-center gap-1">
+                        <span class="text-xl">🇷🇺</span>
+                        <span>Русский</span>
+                    </button>
+                    <button onclick="setLanguage('uz')" id="modal-lang-uz" class="p-3 rounded-2xl border-2 text-center font-semibold text-sm transition flex flex-col items-center gap-1">
+                        <span class="text-xl">🇺🇿</span>
+                        <span>O'zbekcha</span>
+                    </button>
+                    <button onclick="setLanguage('en')" id="modal-lang-en" class="p-3 rounded-2xl border-2 text-center font-semibold text-sm transition flex flex-col items-center gap-1">
+                        <span class="text-xl">🇬🇧</span>
+                        <span>English</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: OS -->
+            <div class="space-y-2">
+                <label id="modal-os-label" class="block text-xs font-bold uppercase tracking-wider text-slate-400">2. На каком устройстве ты учишься?</label>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button onclick="setOS('win')" id="modal-os-win" class="p-4 rounded-2xl border-2 text-center transition flex flex-col items-center gap-2">
+                        <i class="fa-brands fa-windows text-2xl text-blue-500"></i>
+                        <span class="font-bold text-sm">Windows</span>
+                        <span class="text-[11px] text-slate-400">Git Bash / PowerShell</span>
+                    </button>
+                    <button onclick="setOS('mac')" id="modal-os-mac" class="p-4 rounded-2xl border-2 text-center transition flex flex-col items-center gap-2">
+                        <i class="fa-brands fa-apple text-2xl text-slate-700 dark:text-slate-200"></i>
+                        <span class="font-bold text-sm">macOS</span>
+                        <span class="text-[11px] text-slate-400">Terminal / zsh</span>
+                    </button>
+                    <button onclick="setOS('linux')" id="modal-os-linux" class="p-4 rounded-2xl border-2 text-center transition flex flex-col items-center gap-2">
+                        <i class="fa-brands fa-linux text-2xl text-amber-500"></i>
+                        <span class="font-bold text-sm">Linux</span>
+                        <span class="text-[11px] text-slate-400">Bash / Ubuntu</span>
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="closeWelcomeModal()" id="modal-start-btn" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
+                <span>Начать обучение</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-gh-card/90 backdrop-blur-md border-b border-slate-200 dark:border-gh-border">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+                <!-- Brand -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-white shadow-sm">
+                        <i class="fa-brands fa-git-alt text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-sm sm:text-base leading-tight">Git & GitHub</h1>
+                        <p id="hdr-subtitle" class="text-[11px] text-slate-500 dark:text-gh-muted">Понятный гид для новичков</p>
+                    </div>
+                </div>
+
+                <!-- Main Section Tabs -->
+                <nav class="flex items-center gap-1 bg-slate-100 dark:bg-gh-bg p-1 rounded-xl border border-slate-200 dark:border-gh-border overflow-x-auto">
+                    <button onclick="switchMainTab('course')" id="tab-btn-course" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-sm whitespace-nowrap">
+                        <i class="fa-solid fa-route"></i>
+                        <span id="nav-course">Учебник</span>
+                    </button>
+                    <button onclick="switchMainTab('simulator')" id="tab-btn-simulator" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-gh-muted hover:text-slate-900 dark:hover:text-white whitespace-nowrap">
+                        <i class="fa-solid fa-gamepad"></i>
+                        <span id="nav-simulator">Тренажёр</span>
+                    </button>
+                    <button onclick="switchMainTab('cheatsheet')" id="tab-btn-cheatsheet" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-gh-muted hover:text-slate-900 dark:hover:text-white whitespace-nowrap">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span id="nav-cheatsheet">Шпаргалка</span>
+                    </button>
+                    <button onclick="switchMainTab('quiz')" id="tab-btn-quiz" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-gh-muted hover:text-slate-900 dark:hover:text-white whitespace-nowrap">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span id="nav-quiz">Тест</span>
+                    </button>
+                </nav>
+
+                <!-- Right Controls: OS, Lang, My Data, Theme -->
+                <div class="flex items-center gap-1.5">
+                    <!-- OS Quick Switcher -->
+                    <button onclick="openWelcomeModal()" id="os-pill-btn" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-gh-bg border border-slate-200 dark:border-gh-border hover:border-blue-500 transition flex items-center gap-1.5" title="Выбрать ОС и язык">
+                        <i id="hdr-os-icon" class="fa-brands fa-windows text-blue-500"></i>
+                        <span id="hdr-os-text" class="hidden sm:inline">Windows</span>
+                    </button>
+
+                    <!-- Language Quick Switcher -->
+                    <div class="flex items-center bg-slate-100 dark:bg-gh-bg p-0.5 rounded-xl border border-slate-200 dark:border-gh-border text-[11px] font-bold">
+                        <button onclick="setLanguage('ru')" id="hdr-lang-ru" class="px-2 py-1 rounded-lg transition">RU</button>
+                        <button onclick="setLanguage('uz')" id="hdr-lang-uz" class="px-2 py-1 rounded-lg transition">UZ</button>
+                        <button onclick="setLanguage('en')" id="hdr-lang-en" class="px-2 py-1 rounded-lg transition">EN</button>
+                    </div>
+
+                    <!-- Optional Personal Data Toggle -->
+                    <button onclick="toggleConfigPanel()" id="my-data-btn" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-gh-bg border border-slate-200 dark:border-gh-border hover:border-blue-500 transition flex items-center gap-1.5" title="Подставить свои данные в команды">
+                        <i class="fa-solid fa-sliders text-blue-500"></i>
+                        <span id="hdr-data-btn" class="hidden md:inline">Мои данные</span>
+                    </button>
+
+                    <!-- Theme Toggle -->
+                    <button onclick="toggleTheme()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-gh-bg border border-slate-200 dark:border-gh-border flex items-center justify-center text-slate-600 dark:text-gh-muted hover:text-blue-500 transition" title="Тема">
+                        <i id="theme-icon" class="fa-solid fa-sun text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Optional Collapsible Personalization Drawer (Hidden by default for clean UI) -->
+        <div id="config-panel" class="hidden bg-slate-100/95 dark:bg-gh-elevated border-t border-slate-200 dark:border-gh-border">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="cfg-title" class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        ✨ Впиши свои данные (по желанию) — они автоматически подставятся во все команды:
+                    </span>
+                    <button onclick="toggleConfigPanel()" class="text-xs text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-chevron-up"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <input type="text" id="cfg-name" value="Ivan Ivanov" oninput="updatePersonalConfig()" placeholder="Имя (Ivan Ivanov)" class="px-3 py-1.5 text-xs font-mono rounded-lg bg-white dark:bg-gh-bg border border-slate-300 dark:border-gh-border">
+                    <input type="email" id="cfg-email" value="ivan@school.edu" oninput="updatePersonalConfig()" placeholder="Email" class="px-3 py-1.5 text-xs font-mono rounded-lg bg-white dark:bg-gh-bg border border-slate-300 dark:border-gh-border">
+                    <input type="text" id="cfg-login" value="ivan-student" oninput="updatePersonalConfig()" placeholder="GitHub логин" class="px-3 py-1.5 text-xs font-mono rounded-lg bg-white dark:bg-gh-bg border border-slate-300 dark:border-gh-border">
+                    <input type="text" id="cfg-repo" value="my-first-repo" oninput="updatePersonalConfig()" placeholder="Имя репозитория" class="px-3 py-1.5 text-xs font-mono rounded-lg bg-white dark:bg-gh-bg border border-slate-300 dark:border-gh-border">
+                    <input type="text" id="cfg-branch" value="new-design" oninput="updatePersonalConfig()" placeholder="Имя ветки" class="px-3 py-1.5 text-xs font-mono rounded-lg bg-white dark:bg-gh-bg border border-slate-300 dark:border-gh-border col-span-2 sm:col-span-1">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- ========================================== -->
+        <!-- VIEW 1: VISUAL STEP-BY-STEP COURSE         -->
+        <!-- ========================================== -->
+        <section id="view-course" class="fade-in space-y-6">
+            <!-- Horizontal Stepper Bar (Clean & Visual) -->
+            <div class="bg-white dark:bg-gh-card rounded-2xl border border-slate-200 dark:border-gh-border p-3 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-2 px-1">
+                    <span id="course-progress-label" class="text-xs font-bold uppercase tracking-wider text-slate-400">Маршрут обучения (9 простых шагов)</span>
+                    <span id="course-progress-count" class="text-xs font-mono font-bold text-emerald-500">0 / 9</span>
+                </div>
+                <div id="stepper-pills" class="grid grid-cols-3 sm:grid-cols-9 gap-1.5">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+
+            <!-- Active Step Card -->
+            <div id="active-module-container" class="bg-white dark:bg-gh-card rounded-3xl border border-slate-200 dark:border-gh-border p-5 sm:p-8 shadow-sm">
+                <!-- Rendered via JS -->
+            </div>
+
+            <!-- Bottom Step Navigation -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-gh-card rounded-2xl border border-slate-200 dark:border-gh-border p-4 shadow-sm">
+                <button id="prev-module-btn" onclick="navigateModule(-1)" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 dark:border-gh-border text-sm font-medium hover:bg-slate-100 dark:hover:bg-gh-elevated transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span id="btn-prev-text">Назад</span>
+                </button>
+
+                <label class="flex items-center gap-2.5 cursor-pointer select-none px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 transition">
+                    <input type="checkbox" id="module-complete-checkbox" onchange="toggleCurrentModuleComplete()" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer">
+                    <span id="btn-done-text" class="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-gh-greenBright">Я понял и выполнил этот шаг</span>
+                </label>
+
+                <button id="next-module-btn" onclick="navigateModule(1)" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition flex items-center justify-center gap-2 shadow-sm">
+                    <span id="btn-next-text">Дальше</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: VISUAL GIT SIMULATOR               -->
+        <!-- ========================================== -->
+        <section id="view-simulator" class="hidden fade-in space-y-5">
+            <div class="bg-white dark:bg-gh-card rounded-2xl border border-slate-200 dark:border-gh-border p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 id="sim-title" class="text-lg sm:text-xl font-bold">Визуальный тренажёр Git</h2>
+                    <p id="sim-desc" class="text-xs sm:text-sm text-slate-500 dark:text-gh-muted mt-0.5">Нажимай кнопки команд по порядку и смотри, как файлы движутся от папки до GitHub.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="sim-branch-pill" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-blue-500/10 text-blue-500 border border-blue-500/20">main</span>
+                    <button onclick="simResetAll()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500/20 transition">
+                        <i class="fa-solid fa-rotate mr-1"></i><span id="sim-reset-btn">Сброс</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="bg-white dark:bg-gh-card rounded-2xl border border-slate-200 dark:border-gh-border p-4 shadow-sm flex flex-wrap gap-2">
+                <button onclick="simRunCommand('git init')" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-slate-100 dark:bg-gh-elevated hover:bg-blue-600 hover:text-white border border-slate-300 dark:border-gh-border transition">
+                    1. git init
+                </button>
+                <button onclick="simCreateOrModifyFile()" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-slate-100 dark:bg-gh-elevated hover:bg-amber-600 hover:text-white border border-slate-300 dark:border-gh-border transition">
+                    2. + <span id="sim-btn-file">Изменить файл</span>
+                </button>
+                <button onclick="simRunCommand('git add .')" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-slate-100 dark:bg-gh-elevated hover:bg-blue-600 hover:text-white border border-slate-300 dark:border-gh-border transition">
+                    3. git add .
+                </button>
+                <button onclick="simRunCommand('git commit -m &quot;Update&quot;')" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-slate-100 dark:bg-gh-elevated hover:bg-purple-600 hover:text-white border border-slate-300 dark:border-gh-border transition">
+                    4. git commit -m "Update"
+                </button>
+                <button onclick="simRunCommand('git push')" class="px-3 py-2 rounded-xl text-xs font-mono font-semibold bg-emerald-600 text-white hover:bg-emerald-500 transition">
+                    5. git push
+                </button>
+                <div class="h-6 w-px bg-slate-300 dark:bg-gh-border mx-1 self-center"></div>
+                <button onclick="simRunBranch()" class="px-3 py-2 rounded-xl text-xs font-mono bg-slate-100 dark:bg-gh-elevated hover:border-pink-500 border border-slate-300 dark:border-gh-border transition">
+                    git checkout -b feature
+                </button>
+                <button onclick="simRunCommand('git checkout main')" class="px-3 py-2 rounded-xl text-xs font-mono bg-slate-100 dark:bg-gh-elevated hover:border-blue-500 border border-slate-300 dark:border-gh-border transition">
+                    git checkout main
+                </button>
+                <button onclick="simRunMerge()" class="px-3 py-2 rounded-xl text-xs font-mono bg-slate-100 dark:bg-gh-elevated hover:border-purple-500 border border-slate-300 dark:border-gh-border transition">
+                    git merge feature
+                </button>
+                <button onclick="simRunCommand('git reset --soft HEAD~1')" class="px-3 py-2 rounded-xl text-xs font-mono bg-slate-100 dark:bg-gh-elevated hover:border-red-500 border border-slate-300 dark:border-gh-border transition">
+                    git reset --soft HEAD~1
+                </button>
+            </div>
+
+            <!-- 4 Zones Visual Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div id="sim-zone-working" class="bg-white dark:bg-gh-card rounded-2xl border-2 border-amber-500/40 p-4 min-h-[190px] flex flex-col">
+                    <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-200 dark:border-gh-border">
+                        <span id="sim-z1-title" class="font-bold text-xs text-amber-500">1. Рабочая папка</span>
+                        <span class="text-[10px] font-mono text-slate-400">Working Dir</span>
+                    </div>
+                    <div id="sim-files-working" class="flex-1 space-y-1.5"></div>
+                </div>
+
+                <div id="sim-zone-staging" class="bg-white dark:bg-gh-card rounded-2xl border-2 border-blue-500/40 p-4 min-h-[190px] flex flex-col">
+                    <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-200 dark:border-gh-border">
+                        <span id="sim-z2-title" class="font-bold text-xs text-blue-500">2. Индекс (Staging)</span>
+                        <span class="text-[10px] font-mono text-slate-400">git add</span>
+                    </div>
+                    <div id="sim-files-staging" class="flex-1 space-y-1.5"></div>
+                </div>
+
+                <div id="sim-zone-local" class="bg-white dark:bg-gh-card rounded-2xl border-2 border-purple-500/40 p-4 min-h-[190px] flex flex-col">
+                    <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-200 dark:border-gh-border">
+                        <span id="sim-z3-title" class="font-bold text-xs text-purple-500">3. Локальный репо</span>
+                        <span class="text-[10px] font-mono text-slate-400">git commit</span>
+                    </div>
+                    <div id="sim-commits-local" class="flex-1 space-y-1.5 overflow-y-auto max-h-36"></div>
+                </div>
+
+                <div id="sim-zone-remote" class="bg-white dark:bg-gh-card rounded-2xl border-2 border-emerald-500/40 p-4 min-h-[190px] flex flex-col">
+                    <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-200 dark:border-gh-border">
+                        <span id="sim-z4-title" class="font-bold text-xs text-emerald-500">4. Сервер GitHub</span>
+                        <span class="text-[10px] font-mono text-slate-400">git push</span>
+                    </div>
+                    <div id="sim-commits-remote" class="flex-1 space-y-1.5 overflow-y-auto max-h-36"></div>
+                </div>
+            </div>
+
+            <!-- Graph & Mini Terminal -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-white dark:bg-gh-card rounded-2xl border border-slate-200 dark:border-gh-border p-4">
+                    <div class="text-xs font-bold mb-2 flex items-center justify-between">
+                        <span>Git Graph</span>
+                        <div class="flex gap-3 font-mono text-[11px]">
+                            <span class="text-blue-400">● main</span>
+                            <span class="text-pink-400">● feature</span>
+                        </div>
+                    </div>
+                    <div id="sim-graph-container" class="bg-slate-900 rounded-xl p-3 min-h-[150px] flex items-center overflow-x-auto"></div>
+                </div>
+
+                <div class="bg-[#090d13] rounded-2xl border border-gh-border overflow-hidden flex flex-col">
+                    <div class="bg-[#161b22] px-3 py-2 border-b border-gh-border flex items-center justify-between text-xs font-mono text-gh-muted">
+                        <span>Terminal</span>
+                        <button onclick="clearSimTerminal()" class="hover:text-white">clear</button>
+                    </div>
+                    <div id="sim-terminal-output" class="p-3 font-mono text-xs space-y-1.5 h-36 overflow-y-auto text-slate-200"></div>
+                    <form onsubmit="handleSimTerminalSubmit(event)" class="border-t border-gh-border bg-[#0d1117] px-3 py-2 flex items-center gap-2">
+                        <span class="font-mono text-xs text-emerald-400 font-bold">$</span>
+                        <input type="text" id="sim-terminal-input" placeholder="git status..." class="flex-1 bg-transparent font-mono text-xs text-white focus:outline-none">
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 3: CHEAT SHEET                        -->
+        <!-- ========================================== -->
+        <section id="view-cheatsheet" class="hidden fade-in space-y-5">
+            <div class="bg-white dark:bg-gh-card rounded-2xl border border-slate-200 dark:border-gh-border p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 id="cs-title" class="text-xl font-bold">Быстрая шпаргалка Git</h2>
+                    <p id="cs-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-gh-muted">Все нужные команды на одной странице. Нажми, чтобы скопировать.</p>
+                </div>
+                <input type="text" id="cheatsheet-search" oninput="renderCheatSheet()" placeholder="Поиск команды..." class="px-4 py-2 text-xs sm:text-sm rounded-xl bg-slate-100 dark:bg-gh-bg border border-slate-300 dark:border-gh-border focus:outline-none focus:border-blue-500 w-full sm:w-64">
+            </div>
+            <div id="cheatsheet-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 4: SELF-CHECK QUIZ                    -->
+        <!-- ========================================== -->
+        <section id="view-quiz" class="hidden fade-in max-w-3xl mx-auto space-y-5">
+            <div class="bg-white dark:bg-gh-card rounded-2xl border border-slate-200 dark:border-gh-border p-5 shadow-sm flex items-center justify-between">
+                <div>
+                    <h2 id="qz-title" class="text-xl font-bold">Проверь себя (6 вопросов)</h2>
+                    <p id="qz-subtitle" class="text-xs sm:text-sm text-slate-500 dark:text-gh-muted">Убедись, что ты готов пушить проекты самостоятельно</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="quiz-score-badge" class="text-lg font-mono font-bold text-blue-500">0 / 6</span>
+                    <button onclick="resetQuiz()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 dark:bg-gh-elevated border border-slate-300 dark:border-gh-border">
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="quiz-questions-container" class="space-y-4"></div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- GLOBAL STATE ---
+        let currentLang = 'ru'; // 'ru' | 'uz' | 'en'
+        let currentOS = 'win';  // 'win' | 'mac' | 'linux'
+        let currentModuleIndex = 0;
+        let completedModules = [];
+
+        const defaultConfig = {
+            name: 'Ali Valiev',
+            email: 'ali@student.uz',
+            login: 'ali-dev',
+            repo: 'my-first-app',
+            branch: 'new-design'
+        };
+        let userConfig = { ...defaultConfig };
+
+        // --- UI TRANSLATIONS ---
+        const uiText = {
+            ru: {
+                subtitle: 'Понятный гид для новичков',
+                navCourse: 'Учебник',
+                navSim: 'Тренажёр',
+                navCheat: 'Шпаргалка',
+                navQuiz: 'Тест',
+                myData: 'Мои данные',
+                cfgTitle: '✨ Впиши свои данные (по желанию) — они автоматически подставятся во все команды:',
+                routeTitle: 'Маршрут обучения (9 простых шагов)',
+                prevBtn: 'Назад',
+                nextBtn: 'Дальше',
+                doneCheck: 'Я понял и выполнил этот шаг',
+                copyBtn: 'Скопировать',
+                copiedBtn: 'Скопировано!',
+                terminalOut: 'Ответ терминала:',
+                simTitle: 'Визуальный тренажёр Git',
+                simDesc: 'Нажимай кнопки команд по порядку и смотри, как файлы движутся от папки до GitHub.',
+                simReset: 'Сброс',
+                simBtnFile: 'Изменить файл',
+                simZ1: '1. Рабочая папка',
+                simZ2: '2. Индекс (Staging)',
+                simZ3: '3. Локальный репо',
+                simZ4: '4. Сервер GitHub',
+                csTitle: 'Быстрая шпаргалка Git',
+                csSubtitle: 'Все нужные команды на одной странице. Нажми, чтобы скопировать.',
+                qzTitle: 'Проверь себя (6 вопросов)',
+                qzSubtitle: 'Убедись, что ты готов пушить проекты самостоятельно',
+                modalTitle: 'Добро пожаловать в Git!',
+                modalSub: 'Выбери язык и своё устройство, чтобы мы показали подходящие команды',
+                modalStart: 'Начать обучение'
+            },
+            uz: {
+                subtitle: 'Yangi boshlovchilar uchun qulay qoʻllanma',
+                navCourse: 'Darslik',
+                navSim: 'Mashq',
+                navCheat: 'Shpargalka',
+                navQuiz: 'Test',
+                myData: 'Maʼlumotlarim',
+                cfgTitle: '✨ Oʻz maʼlumotlaringizni kiriting (ixtiyoriy) — ular barcha buyruqlarga avtomatik qoʻyiladi:',
+                routeTitle: 'Oʻquv yoʻnalishi (9 ta oddiy qadam)',
+                prevBtn: 'Orqaga',
+                nextBtn: 'Keyingi',
+                doneCheck: 'Tushundim va bajardim',
+                copyBtn: 'Nusxalash',
+                copiedBtn: 'Nusxalandi!',
+                terminalOut: 'Terminal javobi:',
+                simTitle: 'Git vizual trenajyori',
+                simDesc: 'Buyruq tugmalarini ketma-ket bosing va fayllar papkadan GitHub-gacha qanday harakatlanishini koʻring.',
+                simReset: 'Tozalash',
+                simBtnFile: 'Fayl yaratish',
+                simZ1: '1. Ishchi papka',
+                simZ2: '2. Indeks (Staging)',
+                simZ3: '3. Lokal repo (.git)',
+                simZ4: '4. GitHub serveri',
+                csTitle: 'Git tezkor shpargalkasi',
+                csSubtitle: 'Barcha kerakli buyruqlar bitta sahifada. Nusxa olish uchun bosing.',
+                qzTitle: 'Oʻzingizni sinab koʻring (6 ta savol)',
+                qzSubtitle: 'Loyihalarni mustaqil push qilishga tayyor ekanligingizga ishonch hosil qiling',
+                modalTitle: 'Git olamiga xush kelibsiz!',
+                modalSub: 'Mos buyruqlarni koʻrsatishimiz uchun til va qurilmangizni tanlang',
+                modalStart: 'Oʻqishni boshlash'
+            },
+            en: {
+                subtitle: 'Visual Beginner-Friendly Guide',
+                navCourse: 'Course',
+                navSim: 'Simulator',
+                navCheat: 'Cheat Sheet',
+                navQuiz: 'Quiz',
+                myData: 'My Info',
+                cfgTitle: '✨ Enter your details (optional) — they will auto-fill in every command:',
+                routeTitle: 'Learning Path (9 Simple Steps)',
+                prevBtn: 'Back',
+                nextBtn: 'Next Step',
+                doneCheck: 'I completed this step',
+                copyBtn: 'Copy',
+                copiedBtn: 'Copied!',
+                terminalOut: 'Terminal output:',
+                simTitle: 'Visual Git Simulator',
+                simDesc: 'Click the command buttons in order and watch your files travel from your folder to GitHub.',
+                simReset: 'Reset',
+                simBtnFile: 'Modify file',
+                simZ1: '1. Working Folder',
+                simZ2: '2. Staging Area',
+                simZ3: '3. Local Repo (.git)',
+                simZ4: '4. GitHub Remote',
+                csTitle: 'Quick Git Cheat Sheet',
+                csSubtitle: 'All essential commands in one place. Click any command to copy.',
+                qzTitle: 'Self-Check Quiz (6 Questions)',
+                qzSubtitle: 'Make sure you are ready to push projects on your own',
+                modalTitle: 'Welcome to Git & GitHub!',
+                modalSub: 'Pick your language and device so we tailor the commands for you',
+                modalStart: 'Start Learning'
+            }
+        };
+
+        // --- OS SPECIFIC GUIDES ---
+        const osGuides = {
+            win: {
+                name: 'Windows',
+                icon: 'fa-brands fa-windows text-blue-500',
+                installCmd: 'winget install --id Git.Git -e --source winget',
+                installNote: {
+                    ru: 'Скачай установщик с официального сайта git-scm.com (нажимай Next везде) ИЛИ выполни команду ниже в PowerShell. После установки у тебя появится удобная программа <b>Git Bash</b>.',
+                    uz: 'Rasmiy git-scm.com saytidan yuklab oling (barcha oynada Next bosing) YOKI PowerShell-da quyidagi buyruqni bajaring. Oʻrnatilgandan soʻng <b>Git Bash</b> dasturi paydo boʻladi.',
+                    en: 'Download the installer from git-scm.com (click Next on all steps) OR run the command below in PowerShell. This installs <b>Git Bash</b>.'
+                },
+                openTermNote: {
+                    ru: 'Открой папку проекта в Проводнике → нажми <b>правой кнопкой мыши</b> на пустом месте → выбери <b>Open Git Bash here</b> (или «Открыть в терминале»). Вставлять скопированный текст в Git Bash нужно через <b>Shift + Insert</b> или правый клик → Paste.',
+                    uz: 'Loyiha papkasini oching → boʻsh joyda <b>sichqonchaning oʻng tugmasini</b> bosing → <b>Open Git Bash here</b>-ni tanlang. Nusxalangan buyruqni qoʻyish uchun <b>Shift + Insert</b> yoki Oʻng tugma → Paste bosing.',
+                    en: 'Open your project folder in File Explorer → <b>Right-click</b> on an empty space → choose <b>Open Git Bash here</b>. Paste commands using <b>Shift + Insert</b> or Right-click → Paste.'
+                }
+            },
+            mac: {
+                name: 'macOS',
+                icon: 'fa-brands fa-apple text-slate-800 dark:text-white',
+                installCmd: 'xcode-select --install',
+                installNote: {
+                    ru: 'Нажми <b>Cmd + Пробел</b>, введи <b>Terminal</b> и выполни команду ниже. Появится окошко установки инструментов разработчика Apple (Xcode Command Line Tools) — нажми «Установить».',
+                    uz: '<b>Cmd + Space</b> bosing, <b>Terminal</b> deb yozing va quyidagi buyruqni kiriting. Chiqqan oynada «Install» tugmasini bosing.',
+                    en: 'Press <b>Cmd + Space</b>, type <b>Terminal</b>, and run the command below. Click "Install" when prompted for Xcode Command Line Tools.'
+                },
+                openTermNote: {
+                    ru: 'Открой программу <b>Terminal</b> (или терминал прямо внутри VS Code: меню <b>Terminal → New Terminal</b>). Вставка текста работает стандартно: <b>Cmd + V</b>.',
+                    uz: '<b>Terminal</b> dasturini oching (yoki VS Code ichida: <b>Terminal → New Terminal</b>). Matnni qoʻyish: <b>Cmd + V</b>.',
+                    en: 'Open the <b>Terminal</b> app (or inside VS Code: <b>Terminal → New Terminal</b>). Paste commands normally with <b>Cmd + V</b>.'
+                }
+            },
+            linux: {
+                name: 'Linux',
+                icon: 'fa-brands fa-linux text-amber-500',
+                installCmd: 'sudo apt update && sudo apt install git -y',
+                installNote: {
+                    ru: 'Открой терминал (<b>Ctrl + Alt + T</b>) и установи пакет Git одной командой (для Ubuntu / Debian / Mint):',
+                    uz: 'Terminalni oching (<b>Ctrl + Alt + T</b>) va Git paketini bitta buyruq bilan oʻrnating (Ubuntu / Debian):',
+                    en: 'Open your terminal (<b>Ctrl + Alt + T</b>) and install Git with one command (Ubuntu / Debian):'
+                },
+                openTermNote: {
+                    ru: 'Открой папку и нажми правую кнопку мыши → <b>Open in Terminal</b>. Вставка в терминал Linux: <b>Ctrl + Shift + V</b>.',
+                    uz: 'Papkani ochib, sichqonchaning oʻng tugmasini bosing → <b>Open in Terminal</b>. Nusxani qoʻyish: <b>Ctrl + Shift + V</b>.',
+                    en: 'Right-click inside your project folder → <b>Open in Terminal</b>. Paste in Linux terminal using <b>Ctrl + Shift + V</b>.'
+                }
+            }
+        };
+
+        function getCourseSteps() {
+            const os = osGuides[currentOS];
+            return [
+                // STEP 1: HOW GIT WORKS
+                {
+                    id: 1,
+                    icon: 'fa-diagram-project',
+                    short: { ru: '1. Логика Git', uz: '1. Git mantiqi', en: '1. How Git Works' },
+                    title: {
+                        ru: 'Шаг 1. Как устроен Git (без сложных слов)',
+                        uz: '1-qadam. Git qanday ishlaydi (oddiy tilda)',
+                        en: 'Step 1. How Git Works (Visual Logic)'
+                    },
+                    desc: {
+                        ru: 'Раньше в GitHub Desktop ты нажимал кнопки мышкой. В терминале мы делаем ровно то же самое, но короткими командами. Весь путь твоего кода состоит из 4 простых зон:',
+                        uz: 'Avval GitHub Desktop-da tugmalarni sichqoncha bilan bosgan edingiz. Terminalda ham xuddi shu ishlarni qisqa buyruqlar orqali bajaramiz. Kodingiz yoʻli 4 ta oddiy zonadan iborat:',
+                        en: 'In GitHub Desktop you clicked buttons with a mouse. In the terminal, you do the exact same things using short text commands. Your code travels through 4 simple zones:'
+                    },
+                    visualType: 'fourZonesDiagram',
+                    commands: []
+                },
+                // STEP 2: INSTALL, GITHUB SIGNUP & IDENTITY
+                {
+                    id: 2,
+                    icon: 'fa-user-check',
+                    short: { ru: '2. Установка и Вход', uz: '2. Oʻrnatish va Kirish', en: '2. Setup & Login' },
+                    title: {
+                        ru: `Шаг 2. Установка на ${os.name}, аккаунт GitHub и твоё имя`,
+                        uz: `2-qadam. ${os.name}-ga oʻrnatish, GitHub va shaxsni sozlash`,
+                        en: `Step 2. Install on ${os.name}, GitHub Account & Identity`
+                    },
+                    desc: {
+                        ru: 'Эта настройка делается всего один раз на компьютере. Установим Git, проверим его и представимся системе.',
+                        uz: 'Bu sozlama kompyuterda faqat bir marta bajariladi. Git-ni oʻrnatamiz va oʻzimizni tanishtiramiz.',
+                        en: 'You only need to do this once per computer. Let’s install Git, verify it, and set your name and email.'
+                    },
+                    visualType: 'osSetupBox',
+                    commands: [
+                        {
+                            label: {
+                                ru: `1. Установка Git для ${os.name} (если ещё не установлен)`,
+                                uz: `1. ${os.name} uchun Git-ni oʻrnatish (agar oʻrnatilmagan boʻlsa)`,
+                                en: `1. Install Git on ${os.name} (if not installed yet)`
+                            },
+                            cmd: os.installCmd,
+                            out: 'git version 2.44.0'
+                        },
+                        {
+                            label: {
+                                ru: '2. Проверь, что Git работает, и укажи своё Имя и Email (как на GitHub)',
+                                uz: '2. Git ishlashini tekshiring hamda Ism va Email-ni kiriting',
+                                en: '2. Verify Git and set your Name & Email (same as your GitHub account)'
+                            },
+                            cmd: 'git --version\ngit config --global user.name "{{name}}"\ngit config --global user.email "{{email}}"',
+                            out: 'git version 2.44.0 (настройки успешно сохранены!)'
+                        }
+                    ]
+                },
+                // STEP 3: GIT INIT
+                {
+                    id: 3,
+                    icon: 'fa-folder-plus',
+                    short: { ru: '3. Инициализация', uz: '3. Initsializatsiya', en: '3. Initialize (init)' },
+                    title: {
+                        ru: 'Шаг 3. Создаём папку и включаем Git (git init)',
+                        uz: '3-qadam. Papka yaratish va Git-ni yoqish (git init)',
+                        en: 'Step 3. Create Project Folder & Turn On Git (git init)'
+                    },
+                    desc: {
+                        ru: 'Любой проект начинается с обычной папки на компьютере. Команда git init превращает её в репозиторий — место, где Git следит за каждым изменением.',
+                        uz: 'Har qanday loyiha kompyuterdagi oddiy papkadan boshlanadi. git init buyrugʻi uni repozitoriyga aylantiradi.',
+                        en: 'Every project starts as a normal folder. The git init command turns it into a Git repository that tracks changes.'
+                    },
+                    visualType: 'initDiagram',
+                    commands: [
+                        {
+                            label: {
+                                ru: '1. Создай новую папку проекта и зайди внутрь неё',
+                                uz: '1. Yangi loyiha papkasini yarating va uning ichiga kiring',
+                                en: '1. Create a new project folder and enter it'
+                            },
+                            cmd: 'mkdir {{repo}}\ncd {{repo}}',
+                            out: '~/{{repo}} $'
+                        },
+                        {
+                            label: {
+                                ru: '2. Включи Git в этой папке и проверь статус',
+                                uz: '2. Shu papkada Git-ni yoqing va holatni tekshiring',
+                                en: '2. Initialize Git in this folder and check status'
+                            },
+                            cmd: 'git init\ngit status',
+                            out: 'Initialized empty Git repository in .../my-first-app/.git/\nOn branch main\nNo commits yet'
+                        }
+                    ]
+                },
+                // STEP 4: ADD & COMMIT
+                {
+                    id: 4,
+                    icon: 'fa-box-archive',
+                    short: { ru: '4. Индекс и Коммит', uz: '4. Add va Commit', en: '4. Add & Commit' },
+                    title: {
+                        ru: 'Шаг 4. Упаковка файлов (git add) и сохранение (git commit)',
+                        uz: '4-qadam. Fayllarni tayyorlash (git add) va saqlash (git commit)',
+                        en: 'Step 4. Stage Files (git add) & Save Snapshot (git commit)'
+                    },
+                    desc: {
+                        ru: 'Представь, что ты отправляешь посылку: сначала кладёшь нужные вещи в коробку (git add .), а затем заклеиваешь её скотчем и подписываешь (git commit -m "...").',
+                        uz: 'Tasavvur qiling, siz posilka yuboryapsiz: avval kerakli narsalarni qutiga solasiz (git add .), keyin esa ustiga yozuv yopishtirib muhrlaysiz (git commit -m "...").',
+                        en: 'Think of packing a box: first you put modified files into the box (git add .), then you seal it and write a label (git commit -m "...").'
+                    },
+                    visualType: 'boxAnalogy',
+                    commands: [
+                        {
+                            label: {
+                                ru: '1. Создай первый файл README.md в папке',
+                                uz: '1. Papkada birinchi README.md faylini yarating',
+                                en: '1. Create your first README.md file'
+                            },
+                            cmd: 'echo "# {{repo}}" > README.md',
+                            out: 'Создан файл README.md'
+                        },
+                        {
+                            label: {
+                                ru: '2. Положи ВСЕ файлы в коробку Индекса (точка = все файлы)',
+                                uz: '2. BARCHA fayllarni Indeks qutisiga soling (nuqta = hamma fayllar)',
+                                en: '2. Stage ALL files (the dot "." means everything in the folder)'
+                            },
+                            cmd: 'git add .',
+                            out: 'Файлы отмечены галочкой (в Staging Area)'
+                        },
+                        {
+                            label: {
+                                ru: '3. Сохрани версию (коммит) с понятным комментарием',
+                                uz: '3. Tushunarli izoh bilan kommit (versiya) saqlang',
+                                en: '3. Save a commit with a descriptive message'
+                            },
+                            cmd: 'git commit -m "First commit"',
+                            out: '[main (root-commit) a1b2c3d] First commit\n 1 file changed, 1 insertion(+)'
+                        }
+                    ]
+                },
+                // STEP 5: FIRST PUSH TO GITHUB
+                {
+                    id: 5,
+                    icon: 'fa-cloud-arrow-up',
+                    short: { ru: '5. Первый Push', uz: '5. Birinchi Push', en: '5. First Push' },
+                    title: {
+                        ru: 'Шаг 5. Отправляем проект на сайт GitHub (git push)',
+                        uz: '5-qadam. Loyihani GitHub saytiga yuklash (git push)',
+                        en: 'Step 5. Push Your Repository to GitHub (git push)'
+                    },
+                    desc: {
+                        ru: 'Создай новый ПУСТОЙ репозиторий на сайте github.com (нажми кнопку «+» → New repository), скопируй его ссылку и выполни 3 команды ниже.',
+                        uz: 'github.com saytida yangi BOʻSH repozitoriy yarating («+» → New repository), havolasini nusxalab oling va quyidagi 3 ta buyruqni bajaring.',
+                        en: 'Create a new EMPTY repository on github.com ("+" → New repository), copy its HTTPS link, and run the 3 commands below.'
+                    },
+                    visualType: 'githubEmptyRepoWarning',
+                    commands: [
+                        {
+                            label: {
+                                ru: 'Отправка первого репозитория на GitHub (3 команды подряд)',
+                                uz: 'Birinchi repozitoriyni GitHub-ga yuborish (ketma-ket 3 ta buyruq)',
+                                en: 'Link and push your local repository to GitHub'
+                            },
+                            cmd: 'git branch -M main\ngit remote add origin https://github.com/{{login}}/{{repo}}.git\ngit push -u origin main',
+                            out: 'To https://github.com/{{login}}/{{repo}}.git\n * [new branch] main -> main'
+                        }
+                    ],
+                    sos: [
+                        {
+                            err: 'fatal: remote origin already exists',
+                            fix: 'git remote set-url origin https://github.com/{{login}}/{{repo}}.git'
+                        },
+                        {
+                            err: 'error: failed to push some refs (Updates were rejected)',
+                            fix: 'git pull origin main --rebase'
+                        }
+                    ]
+                },
+                // STEP 6: DAILY WORKFLOW LOOP
+                {
+                    id: 6,
+                    icon: 'fa-arrows-rotate',
+                    short: { ru: '6. Цикл из 3 команд', uz: '6. Kunlik 3 buyruq', en: '6. Daily 3-Step Loop' },
+                    title: {
+                        ru: 'Шаг 6. Ежедневная работа: всего 3 команды!',
+                        uz: '6-qadam. Kunlik ish jarayoni: atigi 3 ta buyruq!',
+                        en: 'Step 6. Daily Workflow: Just 3 Commands!'
+                    },
+                    desc: {
+                        ru: 'Самое сложное позади! Теперь каждый раз, когда ты меняешь код в проекте и хочешь обновить его на GitHub, ты просто повторяешь эту тройку:',
+                        uz: 'Eng qiyini ortda qoldi! Endi har safar kodni oʻzgartirib, GitHub-ga yuklamoqchi boʻlsangiz, faqatgina shu 3 ta buyruqni yozasiz:',
+                        en: 'The hard part is over! From now on, whenever you edit your code and want to save it to GitHub, just repeat these 3 commands:'
+                    },
+                    visualType: 'dailyLoopDiagram',
+                    commands: [
+                        {
+                            label: {
+                                ru: 'Золотая тройка на каждый день (после любых правок в коде)',
+                                uz: 'Har kuni ishlatiladigan oltin uchlik',
+                                en: 'The Golden 3-Command Loop for everyday coding'
+                            },
+                            cmd: 'git add .\ngit commit -m "Добавлены новые стили"\ngit push',
+                            out: 'Все изменения за 2 секунды улетели на GitHub!'
+                        }
+                    ]
+                },
+                // STEP 7: UNDO & RESCUE
+                {
+                    id: 7,
+                    icon: 'fa-clock-rotate-left',
+                    short: { ru: '7. Откат ошибок', uz: '7. Xatolarni qaytarish', en: '7. Undo & Rescue' },
+                    title: {
+                        ru: 'Шаг 7. Машина времени: как откатить изменения',
+                        uz: '7-qadam. Vaqt mashinasi: oʻzgarishlarni orqaga qaytarish',
+                        en: 'Step 7. Time Machine: Undo Mistakes Safely'
+                    },
+                    desc: {
+                        ru: 'Случайно сломал код или сделал лишний коммит? Не страшно! Выбери свою ситуацию на схеме:',
+                        uz: 'Tasodifan kodni buzib qoʻydingizmi yoki xato kommit qildingizmi? Qoʻrqmang! Oʻz holatingizni tanlang:',
+                        en: 'Accidentally broke your code or committed too early? Pick your scenario below:'
+                    },
+                    visualType: 'undoDiagram',
+                    commands: [
+                        {
+                            label: {
+                                ru: 'Вариант А: Сломал код в файле, хочу вернуть как было (до git add)',
+                                uz: 'A holat: Fayldagi kod buzildi, oxirgi kommit holatiga qaytarish',
+                                en: 'Scenario A: Discard unsaved changes in working files'
+                            },
+                            cmd: 'git restore .',
+                            out: 'Все несохранённые поломки стёрты, файлы чистые!'
+                        },
+                        {
+                            label: {
+                                ru: 'Вариант Б: Мягко отменить последний коммит (код останется у тебя!)',
+                                uz: 'B holat: Oxirgi kommitni yumshoq bekor qilish (kod oʻchib ketmaydi!)',
+                                en: 'Scenario B: Undo last commit, but keep all your code changes'
+                            },
+                            cmd: 'git reset --soft HEAD~1',
+                            out: 'Коммит отменён, файлы вернулись в Индекс (Staging).'
+                        }
+                    ]
+                },
+                // STEP 8: BRANCHES
+                {
+                    id: 8,
+                    icon: 'fa-code-branch',
+                    short: { ru: '8. Ветки (Branch)', uz: '8. Shoxobchalar (Branch)', en: '8. Branches' },
+                    title: {
+                        ru: 'Шаг 8. Ветки: безопасные эксперименты с кодом',
+                        uz: '8-qadam. Shoxobchalar (Branch): xavfsiz tajribalar',
+                        en: 'Step 8. Branches: Experiment Without Breaking Main'
+                    },
+                    desc: {
+                        ru: 'Ветка (branch) — это параллельная копия проекта. Ты можешь делать в ней новый дизайн, пока основная ветка main остаётся стабильной и рабочей.',
+                        uz: 'Branch — bu loyihaning parallel nusxasi. Asosiy main shoxobchasiga zarar yetkazmasdan yangi funksiyalarni sinab koʻrishingiz mumkin.',
+                        en: 'A branch is a safe parallel copy of your project where you can build new features without touching main.'
+                    },
+                    visualType: 'branchDiagram',
+                    commands: [
+                        {
+                            label: {
+                                ru: 'Создать новую ветку и сразу переключиться в неё',
+                                uz: 'Yangi branch yaratish va darhol unga oʻtish',
+                                en: 'Create a new branch and switch to it immediately'
+                            },
+                            cmd: 'git checkout -b {{branch}}\ngit branch',
+                            out: 'Switched to a new branch \'{{branch}}\'\n* {{branch}}\n  main'
+                        }
+                    ]
+                },
+                // STEP 9: MERGE & TEAMWORK
+                {
+                    id: 9,
+                    icon: 'fa-code-merge',
+                    short: { ru: '9. Слияние (Merge)', uz: '9. Birlashtirish (Merge)', en: '9. Merge & Pull' },
+                    title: {
+                        ru: 'Шаг 9. Финал: Слияние веток (merge) и скачивание (clone / pull)',
+                        uz: '9-qadam. Yakun: Shoxobchalarni birlashtirish (merge) va yuklab olish',
+                        en: 'Step 9. Merge Branches & Sync with GitHub (merge, clone, pull)'
+                    },
+                    desc: {
+                        ru: 'Когда новая фича в ветке готова, мы возвращаемся в main и вливаем (merge) изменения. Теперь ты знаешь весь цикл работы с Git!',
+                        uz: 'Yangi funksiya tayyor boʻlgach, main-ga qaytib, uni birlashtiramiz (merge). Endi siz Git-ning toʻliq siklini bilasiz!',
+                        en: 'When your feature branch is ready, switch back to main and merge it in. You now know the complete Git workflow!'
+                    },
+                    visualType: 'mergeDiagram',
+                    commands: [
+                        {
+                            label: {
+                                ru: '1. Вернуться в main и влить в неё ветку {{branch}}',
+                                uz: '1. main-ga qaytish va {{branch}} shoxobchasini qoʻshish',
+                                en: '1. Switch back to main and merge your branch'
+                            },
+                            cmd: 'git checkout main\ngit merge {{branch}}\ngit push',
+                            out: 'Fast-forward! Ветка {{branch}} успешно влита в main.'
+                        },
+                        {
+                            label: {
+                                ru: '2. Бонус: скачать проект с GitHub на другой ПК / забрать обновления',
+                                uz: '2. Bonus: loyihani boshqa kompyuterga yuklash / yangilanishlarni olish',
+                                en: '2. Bonus: clone a repo to a new PC or pull latest changes'
+                            },
+                            cmd: 'git clone https://github.com/{{login}}/{{repo}}.git\ngit pull',
+                            out: 'Already up to date.'
+                        }
+                    ]
+                }
+            ];
+        }
+
+        function getVisualDiagramHtml(type) {
+            const os = osGuides[currentOS];
+            if (type === 'fourZonesDiagram') {
+                const labels = {
+                    ru: ['1. Папка на ПК', '2. Коробка (Индекс)', '3. История на ПК', '4. Облако GitHub', 'Как было в GitHub Desktop → Как стало в Терминале'],
+                    uz: ['1. Kompyuter papkasi', '2. Quti (Indeks)', '3. Kompyuter xotirasi', '4. GitHub buluti', 'GitHub Desktop-da qanday edi → Terminalda qanday'],
+                    en: ['1. Working Folder', '2. Staging Box', '3. Local History', '4. GitHub Cloud', 'GitHub Desktop Action → Terminal Command']
+                }[currentLang];
+
+                return `
+                    <div class="my-6 p-5 rounded-2xl bg-slate-900 text-white border border-gh-border">
+                        <!-- Visual SVG Flow -->
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center text-center">
+                            <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/40">
+                                <i class="fa-solid fa-folder-open text-2xl text-amber-400 mb-2"></i>
+                                <div class="font-bold text-xs">${labels[0]}</div>
+                                <div class="text-[11px] text-slate-400 font-mono mt-1">index.html</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-blue-500/10 border border-blue-500/40 relative">
+                                <div class="text-[10px] font-mono bg-blue-600 text-white px-2 py-0.5 rounded-full inline-block mb-1">git add .</div>
+                                <i class="fa-solid fa-box-open text-2xl text-blue-400 block my-1"></i>
+                                <div class="font-bold text-xs">${labels[1]}</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-purple-500/10 border border-purple-500/40">
+                                <div class="text-[10px] font-mono bg-purple-600 text-white px-2 py-0.5 rounded-full inline-block mb-1">git commit</div>
+                                <i class="fa-solid fa-camera text-2xl text-purple-400 block my-1"></i>
+                                <div class="font-bold text-xs">${labels[2]}</div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/40">
+                                <div class="text-[10px] font-mono bg-emerald-600 text-white px-2 py-0.5 rounded-full inline-block mb-1">git push</div>
+                                <i class="fa-brands fa-github text-2xl text-emerald-400 block my-1"></i>
+                                <div class="font-bold text-xs">${labels[3]}</div>
+                            </div>
+                        </div>
+
+                        <!-- Desktop vs CLI visual cards -->
+                        <div class="mt-5 pt-4 border-t border-slate-800">
+                            <div class="text-xs font-bold text-slate-400 uppercase mb-3">${labels[4]}</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                                <div class="p-3 rounded-xl bg-slate-800/70 flex items-center justify-between">
+                                    <span class="text-slate-300">☑️ Галочка у файла</span>
+                                    <code class="text-blue-400 font-mono font-bold">git add .</code>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-800/70 flex items-center justify-between">
+                                    <span class="text-slate-300">🔵 Кнопка Commit</span>
+                                    <code class="text-purple-400 font-mono font-bold">git commit -m</code>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-800/70 flex items-center justify-between">
+                                    <span class="text-slate-300">☁️ Кнопка Push origin</span>
+                                    <code class="text-emerald-400 font-mono font-bold">git push</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (type === 'osSetupBox') {
+                return `
+                    <div class="my-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-sm flex items-center gap-2">
+                                    <i class="${os.icon}"></i>
+                                    <span>Инструкция для ${os.name}</span>
+                                </span>
+                                <button onclick="openWelcomeModal()" class="text-xs text-blue-500 underline">Сменить ОС</button>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${os.installNote[currentLang]}</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+                            <div class="font-bold text-sm flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+                                <i class="fa-brands fa-github"></i>
+                                <span>Аккаунт на github.com</span>
+                            </div>
+                            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                ${currentLang === 'uz'
+                                    ? '1. <b>github.com</b> saytida roʻyxatdan oʻting.<br>2. Birinchi marta <code>git push</code> qilganingizda brauzer oynasi ochiladi — koʻk <b>Sign in with your browser</b> tugmasini bosib tasdiqlaysiz!'
+                                    : currentLang === 'en'
+                                    ? '1. Sign up at <b>github.com</b>.<br>2. During your very first <code>git push</code>, a window will pop up — just click <b>Sign in with your browser</b>!'
+                                    : '1. Зарегистрируйся на <b>github.com</b>.<br>2. Во время первого <code>git push</code> всплывёт окно с синей кнопкой <b>Sign in with your browser</b> — просто нажми её!'}
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (type === 'initDiagram') {
+                return `
+                    <div class="my-5 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3">
+                        <i class="fa-solid fa-terminal text-amber-500 text-lg mt-0.5"></i>
+                        <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                            ${os.openTermNote[currentLang]}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (type === 'boxAnalogy') {
+                return `
+                    <div class="my-5 p-4 rounded-2xl bg-slate-900 border border-gh-border flex flex-col sm:flex-row items-center justify-around gap-4 text-center text-white">
+                        <div class="flex flex-col items-center">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl mb-1">
+                                <i class="fa-regular fa-file-lines"></i>
+                            </div>
+                            <span class="text-xs font-semibold">README.md</span>
+                            <span class="text-[10px] text-red-400 font-mono">Untracked (красный)</span>
+                        </div>
+                        <div class="font-mono text-xs text-blue-400 flex flex-col items-center">
+                            <span>git add .</span>
+                            <i class="fa-solid fa-arrow-right-long text-lg"></i>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="w-12 h-12 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-xl mb-1">
+                                <i class="fa-solid fa-box-open"></i>
+                            </div>
+                            <span class="text-xs font-semibold">Staging (Индекс)</span>
+                            <span class="text-[10px] text-emerald-400 font-mono">Staged (зелёный)</span>
+                        </div>
+                        <div class="font-mono text-xs text-purple-400 flex flex-col items-center">
+                            <span>git commit -m</span>
+                            <i class="fa-solid fa-arrow-right-long text-lg"></i>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <div class="w-12 h-12 rounded-2xl bg-purple-500/20 text-purple-400 flex items-center justify-center text-xl mb-1">
+                                <i class="fa-solid fa-box-archive"></i>
+                            </div>
+                            <span class="text-xs font-semibold">Готовый Коммит</span>
+                            <span class="text-[10px] text-purple-300 font-mono">Сохранён в .git</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (type === 'githubEmptyRepoWarning') {
+                return `
+                    <div class="my-5 p-4 rounded-2xl bg-slate-900 border-2 border-amber-500/50 text-white space-y-3">
+                        <div class="flex items-center gap-2 text-amber-400 font-bold text-xs sm:text-sm">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span>${currentLang === 'uz' ? 'GitHub-da repozitoriy yaratishda MUHIM QOIDA:' : currentLang === 'en' ? 'IMPORTANT RULE when creating a repo on GitHub:' : 'ВАЖНОЕ ПРАВИЛО при создании репозитория на сайте GitHub:'}</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
+                            <div class="space-y-1">
+                                <div class="text-slate-400">Repository name: <span class="text-white font-bold">${userConfig.repo}</span></div>
+                                <div class="text-red-400 flex items-center gap-2">
+                                    <span class="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-500/40">[ ] Add a README file</span>
+                                    <span>← НЕ СТАВЬ ГАЛОЧКУ! (Оставь пустым)</span>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-sans font-semibold text-xs self-start sm:self-center">Create repository</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (type === 'dailyLoopDiagram') {
+                return `
+                    <div class="my-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+                        <div class="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30">
+                            <div class="text-lg font-mono font-bold text-blue-500">1. git add .</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-300 mt-1">Собрать все правки</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/30">
+                            <div class="text-lg font-mono font-bold text-purple-500">2. git commit -m</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-300 mt-1">Подписать и сохранить</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
+                            <div class="text-lg font-mono font-bold text-emerald-500">3. git push</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-300 mt-1">Отправить в облако</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (type === 'undoDiagram' || type === 'branchDiagram' || type === 'mergeDiagram') {
+                return `
+                    <div class="my-4 p-4 rounded-2xl bg-slate-900 border border-gh-border flex items-center justify-center overflow-x-auto">
+                        <svg width="420" height="90" viewBox="0 0 420 90">
+                            <line x1="40" y1="30" x2="380" y2="30" stroke="#3b82f6" stroke-width="3"/>
+                            <path d="M 120 30 C 150 30, 150 70, 180 70 L 260 70 C 290 70, 290 30, 320 30" stroke="#ec4899" stroke-width="3" fill="none" stroke-dasharray="4"/>
+                            <circle cx="60" cy="30" r="10" fill="#3b82f6"/>
+                            <circle cx="120" cy="30" r="10" fill="#3b82f6"/>
+                            <circle cx="220" cy="70" r="10" fill="#ec4899"/>
+                            <circle cx="320" cy="30" r="11" fill="#10b981"/>
+                            <text x="60" y="15" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">main</text>
+                            <text x="220" y="88" text-anchor="middle" fill="#f472b6" font-size="10" font-family="JetBrains Mono">${userConfig.branch}</text>
+                            <text x="320" y="15" text-anchor="middle" fill="#34d399" font-size="10" font-family="JetBrains Mono">merge</text>
+                        </svg>
+                    </div>
+                `;
+            }
+            return '';
+        }
+
+        function interpolateRaw(str) {
+            return str
+                .replace(/\{\{name\}\}/g, userConfig.name)
+                .replace(/\{\{email\}\}/g, userConfig.email)
+                .replace(/\{\{login\}\}/g, userConfig.login)
+                .replace(/\{\{repo\}\}/g, userConfig.repo)
+                .replace(/\{\{branch\}\}/g, userConfig.branch);
+        }
+
+        function interpolateDisplayHtml(str) {
+            const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return esc(str)
+                .replace(/\{\{name\}\}/g, `<span class="token-highlight">${esc(userConfig.name)}</span>`)
+                .replace(/\{\{email\}\}/g, `<span class="token-highlight">${esc(userConfig.email)}</span>`)
+                .replace(/\{\{login\}\}/g, `<span class="token-highlight">${esc(userConfig.login)}</span>`)
+                .replace(/\{\{repo\}\}/g, `<span class="token-highlight">${esc(userConfig.repo)}</span>`)
+                .replace(/\{\{branch\}\}/g, `<span class="token-highlight">${esc(userConfig.branch)}</span>`);
+        }
+
+        function copyCommand(rawTemplate, btnElement) {
+            const finalCmd = interpolateRaw(rawTemplate);
+            const textarea = document.createElement('textarea');
+            textarea.value = finalCmd;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast(`${uiText[currentLang].copiedBtn} ${finalCmd.split('\n')[0]}`, 'success');
+                if (btnElement) {
+                    const original = btnElement.innerHTML;
+                    btnElement.innerHTML = `<i class="fa-solid fa-check text-emerald-400"></i> <span>${uiText[currentLang].copiedBtn}</span>`;
+                    setTimeout(() => { btnElement.innerHTML = original; }, 1600);
+                }
+            } catch (e) {}
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl border shadow-xl text-xs font-mono fade-in bg-slate-900 border-emerald-500/40 text-emerald-300`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 2200);
+        }
+
+        function renderStepper() {
+            const steps = getCourseSteps();
+            const pills = document.getElementById('stepper-pills');
+            pills.innerHTML = steps.map((s, idx) => {
+                const isActive = idx === currentModuleIndex;
+                const isDone = completedModules.includes(s.id);
+                return `
+                    <button onclick="selectModule(${idx})" class="px-2.5 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-1 border ${
+                        isActive
+                            ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
+                            : isDone
+                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                            : 'bg-slate-50 dark:bg-gh-bg text-slate-600 dark:text-gh-muted border-slate-200 dark:border-gh-border hover:border-blue-400'
+                    }">
+                        <span class="truncate">${s.short[currentLang]}</span>
+                        ${isDone ? '<i class="fa-solid fa-check text-[10px] shrink-0"></i>' : ''}
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('course-progress-count').textContent = `${completedModules.length} / ${steps.length}`;
+        }
+
+        function renderActiveModule() {
+            const steps = getCourseSteps();
+            const mod = steps[currentModuleIndex];
+            const container = document.getElementById('active-module-container');
+            const t = uiText[currentLang];
+
+            const visualHtml = getVisualDiagramHtml(mod.visualType);
+
+            const commandsHtml = (mod.commands || []).map(c => {
+                const safeRaw = c.cmd.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                return `
+                    <div class="rounded-2xl border border-slate-200 dark:border-gh-border overflow-hidden bg-slate-50 dark:bg-gh-bg/60">
+                        <div class="px-4 py-2.5 bg-slate-100 dark:bg-gh-elevated border-b border-slate-200 dark:border-gh-border flex items-center justify-between gap-2">
+                            <span class="font-semibold text-xs sm:text-sm">${interpolateRaw(c.label[currentLang])}</span>
+                            <button onclick="copyCommand('${safeRaw}', this)" class="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-blue-600 hover:bg-blue-500 text-white transition flex items-center gap-1.5 shadow-sm shrink-0">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>${t.copyBtn}</span>
+                            </button>
+                        </div>
+                        <div class="p-4 bg-[#090d13] text-slate-100 font-mono text-xs sm:text-sm overflow-x-auto">
+                            <pre class="leading-relaxed">${interpolateDisplayHtml(c.cmd)}</pre>
+                        </div>
+                        <div class="px-4 py-2.5 bg-slate-900/90 border-t border-slate-800 text-xs font-mono text-slate-400 flex items-center gap-2">
+                            <i class="fa-solid fa-terminal text-emerald-400"></i>
+                            <span class="truncate">${interpolateRaw(c.out)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            let sosHtml = '';
+            if (mod.sos) {
+                sosHtml = `
+                    <details class="mt-5 group rounded-2xl border border-red-500/30 bg-red-500/5 p-4">
+                        <summary class="cursor-pointer font-bold text-xs sm:text-sm text-red-500 flex items-center justify-between">
+                            <span>🆘 Что делать, если терминал выдал ошибку при Push? (нажми, чтобы открыть)</span>
+                            <i class="fa-solid fa-chevron-down group-open:rotate-180 transition"></i>
+                        </summary>
+                        <div class="mt-3 space-y-2.5 pt-3 border-t border-red-500/20">
+                            ${mod.sos.map(s => {
+                                const safeFix = s.fix.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                                return `
+                                    <div class="p-3 rounded-xl bg-slate-950 text-xs font-mono flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                        <div>
+                                            <div class="text-red-400 font-bold">${s.err}</div>
+                                            <div class="text-emerald-400 mt-1">${interpolateDisplayHtml(s.fix)}</div>
+                                        </div>
+                                        <button onclick="copyCommand('${safeFix}', this)" class="px-3 py-1 rounded-lg bg-slate-800 text-white hover:bg-blue-600 transition self-start sm:self-center shrink-0">
+                                            ${t.copyBtn}
+                                        </button>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </details>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="fade-in">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-mono font-bold uppercase px-3 py-1 rounded-full bg-blue-500/10 text-blue-500 border border-blue-500/20">
+                            ${mod.short[currentLang]}
+                        </span>
+                        <span class="text-xs font-mono text-slate-400">${osGuides[currentOS].name}</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">${mod.title[currentLang]}</h2>
+                    <p class="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">${mod.desc[currentLang]}</p>
+
+                    ${visualHtml}
+
+                    <div class="space-y-4 mt-4">
+                        ${commandsHtml}
+                    </div>
+
+                    ${sosHtml}
+                </div>
+            `;
+
+            document.getElementById('prev-module-btn').disabled = currentModuleIndex === 0;
+            document.getElementById('prev-module-btn').classList.toggle('opacity-40', currentModuleIndex === 0);
+            document.getElementById('module-complete-checkbox').checked = completedModules.includes(mod.id);
+            renderStepper();
+        }
+
+        function selectModule(idx) {
+            currentModuleIndex = idx;
+            saveState();
+            renderActiveModule();
+        }
+
+        function navigateModule(dir) {
+            const steps = getCourseSteps();
+            if (dir === 1) {
+                const id = steps[currentModuleIndex].id;
+                if (!completedModules.includes(id)) completedModules.push(id);
+                if (currentModuleIndex === steps.length - 1) {
+                    saveState();
+                    renderStepper();
+                    switchMainTab('simulator');
+                    return;
+                }
+            }
+            const next = currentModuleIndex + dir;
+            if (next >= 0 && next < steps.length) {
+                currentModuleIndex = next;
+                saveState();
+                renderActiveModule();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function toggleCurrentModuleComplete() {
+            const id = getCourseSteps()[currentModuleIndex].id;
+            const i = completedModules.indexOf(id);
+            if (i === -1) completedModules.push(id);
+            else completedModules.splice(i, 1);
+            saveState();
+            renderStepper();
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const t = uiText[lang];
+
+            document.getElementById('hdr-subtitle').textContent = t.subtitle;
+            document.getElementById('nav-course').textContent = t.navCourse;
+            document.getElementById('nav-simulator').textContent = t.navSim;
+            document.getElementById('nav-cheatsheet').textContent = t.navCheat;
+            document.getElementById('nav-quiz').textContent = t.navQuiz;
+            document.getElementById('hdr-data-btn').textContent = t.myData;
+            document.getElementById('cfg-title').textContent = t.cfgTitle;
+            document.getElementById('course-progress-label').textContent = t.routeTitle;
+            document.getElementById('btn-prev-text').textContent = t.prevBtn;
+            document.getElementById('btn-next-text').textContent = t.nextBtn;
+            document.getElementById('btn-done-text').textContent = t.doneCheck;
+
+            document.getElementById('sim-title').textContent = t.simTitle;
+            document.getElementById('sim-desc').textContent = t.simDesc;
+            document.getElementById('sim-reset-btn').textContent = t.simReset;
+            document.getElementById('sim-btn-file').textContent = t.simBtnFile;
+            document.getElementById('sim-z1-title').textContent = t.simZ1;
+            document.getElementById('sim-z2-title').textContent = t.simZ2;
+            document.getElementById('sim-z3-title').textContent = t.simZ3;
+            document.getElementById('sim-z4-title').textContent = t.simZ4;
+
+            document.getElementById('cs-title').textContent = t.csTitle;
+            document.getElementById('cs-subtitle').textContent = t.csSubtitle;
+            document.getElementById('qz-title').textContent = t.qzTitle;
+            document.getElementById('qz-subtitle').textContent = t.qzSubtitle;
+
+            document.getElementById('modal-title').textContent = t.modalTitle;
+            document.getElementById('modal-subtitle').textContent = t.modalSub;
+            document.getElementById('modal-start-btn').querySelector('span').textContent = t.modalStart;
+
+            ['ru', 'uz', 'en'].forEach(l => {
+                const hdrBtn = document.getElementById(`hdr-lang-${l}`);
+                if (hdrBtn) {
+                    hdrBtn.className = l === lang
+                        ? 'px-2 py-1 rounded-lg bg-blue-600 text-white transition'
+                        : 'px-2 py-1 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white transition';
+                }
+                const modBtn = document.getElementById(`modal-lang-${l}`);
+                if (modBtn) {
+                    modBtn.className = l === lang
+                        ? 'p-3 rounded-2xl border-2 border-blue-500 bg-blue-500/10 text-center font-bold text-sm transition flex flex-col items-center gap-1'
+                        : 'p-3 rounded-2xl border border-slate-200 dark:border-gh-border text-center font-semibold text-sm transition flex flex-col items-center gap-1 hover:border-blue-400';
+                }
+            });
+
+            saveState();
+            renderActiveModule();
+            renderCheatSheet();
+            renderQuiz();
+        }
+
+        function setOS(osKey) {
+            currentOS = osKey;
+            const os = osGuides[osKey];
+            document.getElementById('hdr-os-icon').className = os.icon;
+            document.getElementById('hdr-os-text').textContent = os.name;
+
+            ['win', 'mac', 'linux'].forEach(k => {
+                const btn = document.getElementById(`modal-os-${k}`);
+                if (btn) {
+                    btn.className = k === osKey
+                        ? 'p-4 rounded-2xl border-2 border-blue-500 bg-blue-500/10 text-center transition flex flex-col items-center gap-2'
+                        : 'p-4 rounded-2xl border border-slate-200 dark:border-gh-border text-center transition flex flex-col items-center gap-2 hover:border-blue-400';
+                }
+            });
+
+            saveState();
+            renderActiveModule();
+        }
+
+        function openWelcomeModal() {
+            document.getElementById('welcome-modal').classList.remove('hidden');
+        }
+
+        function closeWelcomeModal() {
+            document.getElementById('welcome-modal').classList.add('hidden');
+            try { localStorage.setItem('git_guide_onboarded_v2', '1'); } catch (e) {}
+        }
+
+        let simState = {
+            initialized: false,
+            currentBranch: 'main',
+            branches: ['main'],
+            fileCounter: 1,
+            workingFiles: [{ name: 'index.html', status: 'modified' }],
+            stagingFiles: [],
+            localCommits: [],
+            remoteCommits: []
+        };
+
+        function simResetAll() {
+            simState = {
+                initialized: false,
+                currentBranch: 'main',
+                branches: ['main'],
+                fileCounter: 1,
+                workingFiles: [{ name: 'index.html', status: 'untracked' }],
+                stagingFiles: [],
+                localCommits: [],
+                remoteCommits: []
+            };
+            clearSimTerminal();
+            simLog('Git simulator ready. Start with: git init', 'info');
+            renderSimulator();
+        }
+
+        function pulseZone(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('zone-pulse');
+            void el.offsetWidth;
+            el.classList.add('zone-pulse');
+        }
+
+        function simCreateOrModifyFile() {
+            const names = ['style.css', 'app.js', 'README.md', 'header.html'];
+            const name = names[(simState.fileCounter - 1) % names.length];
+            simState.fileCounter++;
+            if (!simState.workingFiles.find(f => f.name === name)) {
+                simState.workingFiles.push({ name, status: 'modified' });
+            }
+            pulseZone('sim-zone-working');
+            simLog(`Modified ${name}`, 'info');
+            renderSimulator();
+        }
+
+        function simRunBranch() { simRunCommand('git checkout -b feature'); }
+        function simRunMerge() { simRunCommand('git merge feature'); }
+
+        function simRunCommand(raw) {
+            const cmd = raw.trim();
+            simLog(`$ ${cmd}`, 'user');
+
+            if (cmd === 'git init') {
+                simState.initialized = true;
+                pulseZone('sim-zone-local');
+                simLog('Initialized empty Git repository in .git/', 'success');
+                renderSimulator();
+                return;
+            }
+            if (!simState.initialized && cmd.startsWith('git ')) {
+                simLog('fatal: not a git repository — run "git init" first!', 'error');
+                return;
+            }
+            if (cmd.startsWith('git add')) {
+                simState.stagingFiles.push(...simState.workingFiles);
+                simState.workingFiles = [];
+                pulseZone('sim-zone-staging');
+                simLog('Staged all files for commit.', 'success');
+                renderSimulator();
+                return;
+            }
+            if (cmd.startsWith('git commit')) {
+                if (simState.stagingFiles.length === 0) {
+                    simLog('nothing to commit (run "git add ." first)', 'error');
+                    return;
+                }
+                const hash = Math.random().toString(16).substring(2, 6);
+                simState.localCommits.push({
+                    hash,
+                    message: `Commit #${simState.localCommits.length + 1}`,
+                    branch: simState.currentBranch,
+                    mergedFrom: null
+                });
+                simState.stagingFiles = [];
+                pulseZone('sim-zone-local');
+                simLog(`[${simState.currentBranch} ${hash}] Saved snapshot`, 'success');
+                renderSimulator();
+                return;
+            }
+            if (cmd.startsWith('git push')) {
+                simState.remoteCommits = JSON.parse(JSON.stringify(simState.localCommits));
+                pulseZone('sim-zone-remote');
+                simLog(`Pushed to origin/${simState.currentBranch}!`, 'success');
+                renderSimulator();
+                return;
+            }
+            if (cmd.startsWith('git checkout -b')) {
+                simState.currentBranch = 'feature';
+                simLog("Switched to a new branch 'feature'", 'success');
+                renderSimulator();
+                return;
+            }
+            if (cmd === 'git checkout main') {
+                simState.currentBranch = 'main';
+                simLog("Switched to branch 'main'", 'info');
+                renderSimulator();
+                return;
+            }
+            if (cmd.startsWith('git merge')) {
+                const hash = Math.random().toString(16).substring(2, 6);
+                simState.localCommits.push({
+                    hash,
+                    message: 'Merge branch feature',
+                    branch: 'main',
+                    mergedFrom: 'feature'
+                });
+                pulseZone('sim-zone-local');
+                simLog('Merged feature into main!', 'success');
+                renderSimulator();
+                return;
+            }
+            if (cmd.startsWith('git reset')) {
+                if (simState.localCommits.length > 0) {
+                    simState.localCommits.pop();
+                    simState.stagingFiles.push({ name: 'index.html', status: 'staged' });
+                    pulseZone('sim-zone-staging');
+                    simLog('Undid last commit (--soft), changes kept in Staging.', 'info');
+                }
+                renderSimulator();
+                return;
+            }
+            simLog(`Executed: ${cmd}`, 'info');
+        }
+
+        function handleSimTerminalSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('sim-terminal-input');
+            if (!input.value.trim()) return;
+            simRunCommand(input.value);
+            input.value = '';
+        }
+
+        function simLog(text, type = 'info') {
+            const out = document.getElementById('sim-terminal-output');
+            const div = document.createElement('div');
+            const map = { user: 'text-white font-bold', success: 'text-emerald-400', error: 'text-red-400', info: 'text-slate-400' };
+            div.className = map[type] || 'text-slate-300';
+            div.textContent = text;
+            out.appendChild(div);
+            out.scrollTop = out.scrollHeight;
+        }
+
+        function clearSimTerminal() {
+            document.getElementById('sim-terminal-output').innerHTML = '';
+        }
+
+        function renderSimulator() {
+            document.getElementById('sim-branch-pill').textContent = `* ${simState.currentBranch}`;
+
+            document.getElementById('sim-files-working').innerHTML = simState.workingFiles.length === 0
+                ? `<div class="text-xs text-slate-400 italic py-4 text-center">—</div>`
+                : simState.workingFiles.map(f => `<div class="px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs font-mono">${f.name}</div>`).join('');
+
+            document.getElementById('sim-files-staging').innerHTML = simState.stagingFiles.length === 0
+                ? `<div class="text-xs text-slate-400 italic py-4 text-center">—</div>`
+                : simState.stagingFiles.map(f => `<div class="px-2.5 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/30 text-xs font-mono">✓ ${f.name}</div>`).join('');
+
+            document.getElementById('sim-commits-local').innerHTML = simState.localCommits.length === 0
+                ? `<div class="text-xs text-slate-400 italic py-4 text-center">—</div>`
+                : simState.localCommits.slice().reverse().map(c => `<div class="px-2.5 py-1.5 rounded-lg bg-purple-500/10 border border-purple-500/30 text-xs font-mono">#${c.hash} (${c.branch})</div>`).join('');
+
+            document.getElementById('sim-commits-remote').innerHTML = simState.remoteCommits.length === 0
+                ? `<div class="text-xs text-slate-400 italic py-4 text-center">—</div>`
+                : simState.remoteCommits.slice().reverse().map(c => `<div class="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs font-mono">#${c.hash} (origin)</div>`).join('');
+
+            const graph = document.getElementById('sim-graph-container');
+            if (simState.localCommits.length === 0) {
+                graph.innerHTML = `<div class="text-xs font-mono text-slate-500 mx-auto">1. git init → 2. git add . → 3. git commit</div>`;
+                return;
+            }
+            const stepX = 75;
+            const width = Math.max(360, 50 + simState.localCommits.length * stepX);
+            let lines = '', nodes = '';
+            simState.localCommits.forEach((c, i) => {
+                const x = 40 + i * stepX;
+                const y = c.branch === 'main' ? 40 : 100;
+                const col = c.branch === 'main' ? '#3b82f6' : '#ec4899';
+                if (i > 0) {
+                    const px = 40 + (i - 1) * stepX;
+                    const py = simState.localCommits[i - 1].branch === 'main' ? 40 : 100;
+                    lines += `<line x1="${px}" y1="${py}" x2="${x}" y2="${y}" stroke="${col}" stroke-width="3"/>`;
+                }
+                if (c.mergedFrom) {
+                    lines += `<line x1="${x - stepX}" y1="100" x2="${x}" y2="40" stroke="#ec4899" stroke-width="2" stroke-dasharray="4"/>`;
+                }
+                nodes += `<circle cx="${x}" cy="${y}" r="12" fill="${col}"/><text x="${x}" y="${y + 3}" text-anchor="middle" fill="#fff" font-size="8" font-family="JetBrains Mono">${c.hash}</text>`;
+            });
+            graph.innerHTML = `<svg width="${width}" height="130">${lines}${nodes}</svg>`;
+        }
+
+        // --- CHEAT SHEET ---
+        const cheatItems = [
+            { cmd: 'git config --global user.name "{{name}}"', ru: 'Указать своё имя', uz: 'Ismni sozlash', en: 'Set your global username' },
+            { cmd: 'git config --global user.email "{{email}}"', ru: 'Указать свой Email', uz: 'Email-ni sozlash', en: 'Set your global email' },
+            { cmd: 'git init', ru: 'Включить Git в текущей папке', uz: 'Papkada Git-ni ishga tushirish', en: 'Initialize a new Git repo' },
+            { cmd: 'git status', ru: 'Проверить изменённые файлы', uz: 'Fayllar holatini tekshirish', en: 'Check status of working files' },
+            { cmd: 'git add .', ru: 'Добавить все файлы в Индекс', uz: 'Barcha fayllarni Indeksga qoʻshish', en: 'Stage all files for commit' },
+            { cmd: 'git commit -m "Update"', ru: 'Сохранить версию (коммит)', uz: 'Kommit saqlash', en: 'Commit staged changes' },
+            { cmd: 'git branch -M main', ru: 'Переименовать ветку в main', uz: 'Asosiy shoxobchani main deb nomlash', en: 'Rename branch to main' },
+            { cmd: 'git remote add origin https://github.com/{{login}}/{{repo}}.git', ru: 'Привязать ссылку на GitHub', uz: 'GitHub havolasini ulash', en: 'Link remote GitHub repo' },
+            { cmd: 'git push -u origin main', ru: 'Первый раз отправить проект на GitHub', uz: 'Loyihani birinchi marta GitHub-ga yuklash', en: 'First push to GitHub' },
+            { cmd: 'git push', ru: 'Отправить новые коммиты на GitHub', uz: 'Yangi kommitlarni GitHub-ga yuborish', en: 'Push commits to GitHub' },
+            { cmd: 'git pull', ru: 'Скачать свежие изменения с GitHub', uz: 'GitHub-dan yangilanishlarni tortib olish', en: 'Pull latest changes from GitHub' },
+            { cmd: 'git restore .', ru: 'Отменить несохранённые поломки в файлах', uz: 'Saqlanmagan xatolarni bekor qilish', en: 'Discard unstaged file changes' },
+            { cmd: 'git reset --soft HEAD~1', ru: 'Мягко отменить последний коммит', uz: 'Oxirgi kommitni yumshoq bekor qilish', en: 'Undo last commit keeping changes' },
+            { cmd: 'git checkout -b {{branch}}', ru: 'Создать новую ветку и перейти в неё', uz: 'Yangi branch yaratish va unga oʻtish', en: 'Create and switch to a new branch' },
+            { cmd: 'git merge {{branch}}', ru: 'Влить ветку в текущую', uz: 'Shoxobchani joriy shoxobchaga birlashtirish', en: 'Merge branch into current branch' }
+        ];
+
+        function renderCheatSheet() {
+            const q = (document.getElementById('cheatsheet-search')?.value || '').toLowerCase();
+            const grid = document.getElementById('cheatsheet-grid');
+            const filtered = cheatItems.filter(i => i.cmd.toLowerCase().includes(q) || i[currentLang].toLowerCase().includes(q));
+            grid.innerHTML = filtered.map(item => {
+                const safe = item.cmd.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                return `
+                    <div onclick="copyCommand('${safe}', null)" class="cursor-pointer bg-white dark:bg-gh-card rounded-2xl border border-slate-200 dark:border-gh-border p-4 hover:border-blue-500 transition flex flex-col justify-between gap-2">
+                        <div class="text-xs font-medium text-slate-500 dark:text-slate-300">${item[currentLang]}</div>
+                        <div class="p-2.5 rounded-xl bg-[#090d13] font-mono text-xs text-slate-100 flex items-center justify-between gap-2">
+                            <code class="truncate">${interpolateDisplayHtml(item.cmd)}</code>
+                            <i class="fa-regular fa-copy text-slate-400 shrink-0"></i>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- QUIZ ---
+        const quizQuestions = [
+            {
+                q: {
+                    ru: '1. Какая команда превращает обычную папку на ПК в Git-репозиторий?',
+                    uz: '1. Qaysi buyruq oddiy papkani Git-repozitoriyga aylantiradi?',
+                    en: '1. Which command turns a normal folder into a Git repository?'
+                },
+                options: ['git start', 'git init', 'git push'],
+                correct: 1
+            },
+            {
+                q: {
+                    ru: '2. Какая команда заменяет расстановку галочек у всех файлов в GitHub Desktop?',
+                    uz: '2. Qaysi buyruq barcha fayllarni Indeksga (qutiga) joylaydi?',
+                    en: '2. Which command stages all modified files (like checking boxes in GitHub Desktop)?'
+                },
+                options: ['git add .', 'git commit', 'git status'],
+                correct: 0
+            },
+            {
+                q: {
+                    ru: '3. Нужно ли ставить галочку «Add a README» при создании пустого репозитория на GitHub для готовой папки?',
+                    uz: '3. Tayyor loyiha uchun GitHub-da yangi repozitoriy ochayotganda «Add a README» belgisini qoʻyish kerakmi?',
+                    en: '3. Should you check "Add a README" on GitHub when pushing an existing local folder?'
+                },
+                options: [
+                    'Нет! Репозиторий на сайте должен быть пустым',
+                    'Да, обязательно',
+                    'Без разницы'
+                ],
+                correct: 0
+            },
+            {
+                q: {
+                    ru: '4. Какой цикл из 3 команд используется каждый день после настройки проекта?',
+                    uz: '4. Loyiha sozlangandan keyin har kuni qaysi 3 ta buyruq ishlatiladi?',
+                    en: '4. What is the daily 3-command loop after initial setup?'
+                },
+                options: [
+                    'git init → git remote → git clone',
+                    'git add . → git commit -m "..." → git push',
+                    'git status → git log → git diff'
+                ],
+                correct: 1
+            },
+            {
+                q: {
+                    ru: '5. Как мягко отменить последний коммит, чтобы код НЕ удалился?',
+                    uz: '5. Kodni oʻchirib yubormasdan oxirgi kommitni qanday bekor qilish mumkin?',
+                    en: '5. How do you undo the last commit while keeping your code changes?'
+                },
+                options: ['git reset --soft HEAD~1', 'git reset --hard HEAD~1', 'git init'],
+                correct: 0
+            },
+            {
+                q: {
+                    ru: '6. Как создать новую ветку и сразу переключиться в неё?',
+                    uz: '6. Yangi shoxobcha (branch) yaratib, darhol unga oʻtish buyrugʻi qaysi?',
+                    en: '6. How do you create a new branch and switch to it immediately?'
+                },
+                options: ['git merge new-branch', 'git checkout -b new-branch', 'git push new-branch'],
+                correct: 1
+            }
+        ];
+        let quizAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-questions-container');
+            let score = 0;
+            Object.keys(quizAnswers).forEach(k => {
+                if (quizAnswers[k] === quizQuestions[k].correct) score++;
+            });
+            document.getElementById('quiz-score-badge').textContent = `${score} / ${quizQuestions.length}`;
+
+            container.innerHTML = quizQuestions.map((item, qIdx) => {
+                const answered = quizAnswers[qIdx] !== undefined;
+                const choice = quizAnswers[qIdx];
+                return `
+                    <div class="p-4 rounded-2xl bg-white dark:bg-gh-card border border-slate-200 dark:border-gh-border space-y-2.5">
+                        <div class="font-bold text-sm">${item.q[currentLang]}</div>
+                        <div class="grid grid-cols-1 gap-2">
+                            ${item.options.map((opt, oIdx) => {
+                                let cls = 'bg-slate-50 dark:bg-gh-bg border-slate-200 dark:border-gh-border hover:border-blue-500';
+                                if (answered) {
+                                    if (oIdx === item.correct) cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-500 font-bold';
+                                    else if (oIdx === choice) cls = 'bg-red-500/15 border-red-500 text-red-400';
+                                }
+                                return `
+                                    <button onclick="answerQuiz(${qIdx}, ${oIdx})" ${answered ? 'disabled' : ''} class="text-left px-3.5 py-2.5 rounded-xl border text-xs font-mono transition ${cls}">
+                                        ${opt}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function answerQuiz(qIdx, oIdx) {
+            quizAnswers[qIdx] = oIdx;
+            renderQuiz();
+        }
+
+        function resetQuiz() {
+            quizAnswers = {};
+            renderQuiz();
+        }
+
+        function updatePersonalConfig() {
+            userConfig.name = document.getElementById('cfg-name').value.trim() || defaultConfig.name;
+            userConfig.email = document.getElementById('cfg-email').value.trim() || defaultConfig.email;
+            userConfig.login = document.getElementById('cfg-login').value.trim() || defaultConfig.login;
+            userConfig.repo = document.getElementById('cfg-repo').value.trim().replace(/\s+/g, '-') || defaultConfig.repo;
+            userConfig.branch = document.getElementById('cfg-branch').value.trim().replace(/\s+/g, '-') || defaultConfig.branch;
+            saveState();
+            renderActiveModule();
+            renderCheatSheet();
+        }
+
+        function switchMainTab(tab) {
+            ['course', 'simulator', 'cheatsheet', 'quiz'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
+                const btn = document.getElementById(`tab-btn-${v}`);
+                btn.className = v === tab
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-sm whitespace-nowrap'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-600 dark:text-gh-muted hover:text-slate-900 dark:hover:text-white whitespace-nowrap';
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleConfigPanel() {
+            document.getElementById('config-panel').classList.toggle('hidden');
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            document.getElementById('theme-icon').className = isDark ? 'fa-solid fa-sun text-xs' : 'fa-solid fa-moon text-xs';
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('git_guide_v2_state', JSON.stringify({
+                    lang: currentLang,
+                    os: currentOS,
+                    step: currentModuleIndex,
+                    done: completedModules,
+                    cfg: userConfig
+                }));
+            } catch (e) {}
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem('git_guide_v2_state');
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    if (data.lang) currentLang = data.lang;
+                    if (data.os) currentOS = data.os;
+                    if (typeof data.step === 'number') currentModuleIndex = data.step;
+                    if (Array.isArray(data.done)) completedModules = data.done;
+                    if (data.cfg) userConfig = { ...defaultConfig, ...data.cfg };
+                } else {
+                    // Auto-detect OS on first visit
+                    const ua = navigator.userAgent.toLowerCase();
+                    if (ua.includes('mac')) currentOS = 'mac';
+                    else if (ua.includes('linux')) currentOS = 'linux';
+                    else currentOS = 'win';
+                }
+
+                if (!localStorage.getItem('git_guide_onboarded_v2')) {
+                    document.getElementById('welcome-modal').classList.remove('hidden');
+                }
+            } catch (e) {}
+
+            document.getElementById('cfg-name').value = userConfig.name;
+            document.getElementById('cfg-email').value = userConfig.email;
+            document.getElementById('cfg-login').value = userConfig.login;
+            document.getElementById('cfg-repo').value = userConfig.repo;
+            document.getElementById('cfg-branch').value = userConfig.branch;
+        }
+
+        window.onload = function () {
+            loadState();
+            setOS(currentOS);
+            setLanguage(currentLang);
+            simResetAll();
+        };
+    </script>
+</body>
+</html>
